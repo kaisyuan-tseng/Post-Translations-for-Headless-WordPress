@@ -1,12 +1,15 @@
 /**
- * LFX Multilingual — 区块编辑器侧边栏面板
+ * Post Translations — 区块编辑器侧边栏面板
  *
  * 为什么不用经典 metabox 当主入口：区块编辑器把 metabox 折叠在画布最底部，
  * 默认几乎不可见。这里用原生的 PluginDocumentSettingPanel（右侧「文章」设置栏）
- * + 全屏 Modal，打开就能编辑三种语言，保存不刷新页面。
+ * + 全屏 Modal，打开就能编辑各语言，保存不刷新页面。
  *
  * 数据：GET/POST /wp-json/post-translations/v1/posts/{id}/translations
  *       走专用端点，不碰 post_modified、不产生修订版本。
+ * 封面：Modal 里用原生 MediaUpload 组件选图，随译文一起提交（attachment ID）。
+ * 原文语言：逐篇覆盖在经典 metabox 的「Original language」下拉里改（随文章保存）；
+ *           面板这里只读展示，避免两条写路径打架。
  */
 (function () {
   "use strict";
@@ -32,6 +35,11 @@
   /* Flex / FlexItem 是较新的组件；缺了就退回普通 div，面板不至于整块挂掉 */
   var Flex = c.Flex || "div";
   var FlexItem = c.FlexItem || "div";
+
+  /* 原生媒体选择器（区块编辑器环境里才有；缺了就只显示当前封面不带换图入口） */
+  var blockEditor = wp.blockEditor || wp.editor || {};
+  var MediaUpload = blockEditor.MediaUpload || null;
+  var MediaUploadCheck = blockEditor.MediaUploadCheck || null;
 
   var apiFetch = wp.apiFetch;
   var select = wp.data.select;
@@ -64,6 +72,12 @@
     if (notices && notices.createNotice) {
       notices.createNotice(status || "success", message, { type: "snackbar" });
     }
+  }
+
+  /** 当前生效的原文语言代码（meta 覆盖值或站点默认） */
+  function currentBase() {
+    var meta = select("core/editor").getEditedPostAttribute("meta");
+    return (meta && meta.pt_base_lang) || CONF.base || "";
   }
 
   /** 一个语言的状态行：绿点/空心点 + 名称 + 状态 + 编辑按钮 */
@@ -108,6 +122,80 @@
     );
   }
 
+  /** 当前原文的特色图像地址（译文未设封面时用作预览回退） */
+  function baseFeaturedUrl() {
+    var id = select("core/editor").getEditedPostAttribute("featured_media");
+    if (!id) return "";
+    var getMedia = wp.data.select("core").getMedia;
+    if (!getMedia) return "";
+    var media = getMedia(id, { context: "view" });
+    return (media && media.source_url) || "";
+  }
+
+  /** 译文封面：原生 MediaUpload + 预览 + 移除 */
+  function FeaturedPicker(props) {
+    var s1 = useState(props.initialId || 0);
+    var featId = s1[0], setFeatId = s1[1];
+    var s2 = useState(props.initialUrl || "");
+    var featUrl = s2[0], setFeatUrl = s2[1];
+
+    /* 每次渲染把最新值交给父级，随保存一起提交 */
+    useEffect(function () { props.onChange(featId); });
+
+    var preview = featUrl || props.fallbackUrl || "";
+
+    if (!MediaUpload) {
+      return preview ? el("img", {
+        src: preview,
+        alt: "",
+        style: { maxWidth: "100%", height: "auto", display: "block", marginBottom: "8px" }
+      }) : null;
+    }
+
+    return el(MediaUploadCheck, null,
+      el("div", { style: { marginTop: "8px" } },
+        el("p", { style: { margin: "0 0 6px", fontWeight: "600", fontSize: "12px" } },
+          __("Featured image", "post-translations")),
+        preview ? el("img", {
+          src: preview,
+          alt: "",
+          style: { maxWidth: "100%", height: "auto", display: "block", marginBottom: "8px" }
+        }) : null,
+        el(Flex, { gap: 2 },
+          el(MediaUpload, {
+            onSelect: function (att) {
+              setFeatId(att.id);
+              var size = att.sizes && (att.sizes.medium || att.sizes.thumbnail);
+              setFeatUrl(size ? size.url : att.url);
+            },
+            allowedTypes: ["image"],
+            value: featId || undefined,
+            render: function (media) {
+              return el(Button, {
+                variant: "secondary",
+                onClick: media.open
+              }, featId ? __("Replace image", "post-translations") : __("Set featured image", "post-translations"));
+            }
+          }),
+          featId ? el(Button, {
+            variant: "link",
+            isDestructive: true,
+            onClick: function () { setFeatId(0); setFeatUrl(""); }
+          }, __("Remove featured image", "post-translations")) : null
+        ),
+        el("p", { style: { margin: "6px 0 0", color: "#787c82", fontSize: "11.5px" } },
+          __("Leave empty to use the original featured image.", "post-translations"))
+      )
+    );
+  }
+
+  /** 弹窗里的字符计数行 */
+  function CharCount(props) {
+    var n = (props.value || "").length;
+    return el("p", { style: { margin: "4px 0 0", color: "#787c82", fontSize: "11.5px" } },
+      sprintf(__("%s characters", "post-translations"), n));
+  }
+
   /** 编辑弹窗 */
   function EditModal(props) {
     var lang = props.lang;
@@ -122,12 +210,14 @@
     var saving = s4[0], setSaving = s4[1];
     var s5 = useState(null);
     var error = s5[0], setError = s5[1];
+    var s6 = useState(initial.featured_image || 0);
+    var featId = s6[0], setFeatId = s6[1];
 
     function submit() {
       setSaving(true);
       setError(null);
       var payload = {};
-      payload[lang.code] = { title: title, excerpt: excerpt, body: body };
+      payload[lang.code] = { title: title, excerpt: excerpt, body: body, featured_image: featId };
       request(null, payload)
         .then(function (res) {
           setSaving(false);
@@ -172,6 +262,7 @@
         placeholder: __("Leave empty to use the original title", "post-translations"),
         __nextHasNoMarginBottom: true
       }),
+      el(CharCount, { value: title }),
       el("div", { style: { height: "12px" } }),
       el(TextareaControl, {
         label: __("Excerpt", "post-translations"),
@@ -180,6 +271,13 @@
         rows: 3,
         placeholder: __("Leave empty to use the original excerpt", "post-translations"),
         __nextHasNoMarginBottom: true
+      }),
+      el(CharCount, { value: excerpt }),
+      el(FeaturedPicker, {
+        initialId: initial.featured_image || 0,
+        initialUrl: initial.featured_image_url || "",
+        fallbackUrl: baseFeaturedUrl(),
+        onChange: setFeatId
       }),
       el("div", { style: { height: "12px" } }),
       el(TextareaControl, {
@@ -190,7 +288,8 @@
         style: { fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: "12.5px", lineHeight: "1.6" },
         placeholder: "<h2>Section title</h2>\n<p>Paragraph text…</p>",
         __nextHasNoMarginBottom: true
-      })
+      }),
+      el(CharCount, { value: body })
     );
   }
 
@@ -241,6 +340,12 @@
       if (LANGS[i].code === editing) editLang = LANGS[i];
     }
 
+    var baseCode = currentBase();
+    var baseLabel = baseCode === CONF.base ? CONF.baseLabel : baseCode;
+    for (var j = 0; j < LANGS.length; j++) {
+      if (LANGS[j].code === baseCode) baseLabel = LANGS[j].label;
+    }
+
     return el(Fragment, null,
       el(Panel, {
         name: "posttrans-panel",
@@ -250,7 +355,13 @@
         loading
           ? el("div", { style: { padding: "10px 0" } }, el(Spinner, null))
           : el(Fragment, null,
+              el("p", { style: { margin: "0 0 10px", color: "#50575e", fontSize: "12px" } },
+                el("span", { style: { color: "#787c82" } }, __("Original: ", "post-translations")),
+                el("strong", null, baseLabel || baseCode),
+                el("span", { style: { display: "block", color: "#787c82", marginTop: "2px", fontSize: "11.5px" } },
+                  __("Change it in the Translations box below the editor — it is saved with the post.", "post-translations"))),
               LANGS.map(function (lang) {
+                if (lang.code === baseCode) return null;
                 return el(LangRow, {
                   key: lang.code,
                   lang: lang,

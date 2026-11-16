@@ -1,12 +1,12 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Post Translations 1.5.0\n"
+"Project-Id-Version: Post Translations 1.6.0\n"
 "Report-Msgid-Bugs-To: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-04 00:00+0800\n"
-"PO-Revision-Date: 2026-11-04 00:00+0800\n"
+"POT-Creation-Date: 2026-11-09 00:00+0800\n"
+"PO-Revision-Date: 2026-11-09 00:00+0800\n"
 "Last-Translator: \n"
 "Language-Team: Chinese (Simplified)\n"
 "Language: zh_CN\n"
@@ -25,8 +25,50 @@ msgstr "摘要"
 msgid "Body"
 msgstr "正文"
 
-msgid "The original (%s) is the title, excerpt and content in the editor above. Fill in one tab per language; any language left empty falls back to the original on the front end."
-msgstr "原文（%s）就是页面顶部编辑器里的标题、摘要与正文。下面按语言分标签页填译文；哪个语言留空，前台就回退显示原文。"
+msgid "The original (%s) is the title, excerpt, content and featured image in the editor above. Fill in one tab per language; any language left empty falls back to the original on the front end."
+msgstr "原文（%s）就是页面顶部编辑器里的标题、摘要、正文与特色图像。下面按语言分标签页填译文；哪个语言留空，前台就回退显示原文。"
+
+msgid "Original language"
+msgstr "原文语言"
+
+msgid "%s (site default)"
+msgstr "%s（站点默认）"
+
+msgid "The original keeps its content in the post fields; every other declared language becomes a translation."
+msgstr "原文的内容就放在文章自身字段里，其余声明的语言都作为译文。"
+
+msgid "Featured image"
+msgstr "封面图"
+
+msgid "Set featured image"
+msgstr "设置封面图"
+
+msgid "Remove featured image"
+msgstr "移除封面图"
+
+msgid "Leave empty to use the original featured image."
+msgstr "留空则使用原文的封面图。"
+
+msgid "This post is written in %s, so its content lives in the post fields."
+msgstr "这篇文章的原文语言是%s，内容就在文章自身字段里。"
+
+msgid "Open the post editor"
+msgstr "打开文章编辑器"
+
+msgid "Choose the featured image for this translation"
+msgstr "为这篇译文选择封面图"
+
+msgid "Use as featured image"
+msgstr "设为封面图"
+
+msgid "Replace image"
+msgstr "更换封面图"
+
+msgid "Original: "
+msgstr "原文："
+
+msgid "Change it in the Translations box below the editor — it is saved with the post."
+msgstr "在编辑器下方的「多语言译文」面板里修改，随文章一起保存。"
 
 msgid "%s (original)"
 msgstr "%s（原文）"
@@ -63,12 +105,6 @@ msgstr "已保存%s译文。"
 
 msgid "Original:"
 msgstr "原文："
-
-msgid "Front-end URL:"
-msgstr "前端地址："
-
-msgid "original"
-msgstr "原文"
 
 msgid "Has content"
 msgstr "已有内容"

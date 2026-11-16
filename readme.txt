@@ -4,7 +4,7 @@ Tags: translation, multilingual, i18n, meta, headless, polylang-alternative
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.6.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,12 +24,20 @@ your front end chooses.
 
 What you get in the admin:
 
-* **A "Languages" column in the posts list.** One entry per language. A solid chip
-  with a dot means the translation exists; a dashed chip means it does not yet.
+* **A "Languages" column in the posts list.** One line per language, each shown as
+  a status dot followed by the language name — green dot when the translation
+  exists, grey ring when it does not, the original in bold (same visual language
+  as a status column).
 * **A full-page editor per language.** Click a language and you get that language's
   title, excerpt and body in one screen. Saving writes only the translation — the
   original is never touched. Handy when each language needs its own SEO title and
   meta description.
+* **A featured image per language.** Each translation can carry its own cover
+  (picked from the native media library); when left empty the original's featured
+  image is used.
+* **A per-post original language.** The site-wide original comes from the
+  `pt_base_language` filter, and the Translations meta box lets any post override
+  it — a post written in Chinese simply declares Chinese as its original.
 * **A sidebar panel in the block editor** for quick edits without leaving the post.
   A classic-editor meta box is included as well.
 * **A "missing translation" filter** at the top of the posts list.
@@ -41,20 +49,24 @@ filter. It ships with no languages, no URL scheme and no assumptions about your
 stack — until you declare a language, nothing is shown (and the admin tells you how).
 
 * `pt_languages` — the language list: `code => [ label, short, meta_prefix? ]`.
-* `pt_base_language` — which language is the original (defaults to `en / English / EN`).
-  The original can be any language, including Chinese or Arabic.
-* `pt_fields` — fields to translate, default `title / excerpt / body`.
+* `pt_base_language` — which language is the original by default (defaults to
+  `en / English / EN`). The original can be any language, including Chinese or
+  Arabic; individual posts can override it from the meta box.
+* `pt_fields` — fields to translate, default `title / excerpt / body`. Every
+  language also carries a featured image alongside these fields.
 * `pt_field_labels` — field labels in the admin.
 * `pt_field_hints` — per-field help text and an optional character range.
 * `pt_rest_field` — REST field name, default `pt_translations`.
-* `pt_preview_url` — optional; show the front-end URL of the translation being edited.
 
 `examples/site-config.php` in the plugin folder is a ready-to-copy configuration file.
 
 == REST ==
 
 * Every post gains a `pt_translations` field:
-  `{ "zh-hans": { "title": "", "excerpt": "", "body": "" }, ... }` — readable and writable.
+  `{ "zh-hans": { "title": "", "excerpt": "", "body": "", "featured_image": 12,
+  "featured_image_url": "" }, ... }` — readable and writable. The original
+  language of each post is exposed separately as the read-only `pt_base_language`
+  field, so headless front ends know which locale maps to the native fields.
 * Dedicated endpoint `GET|POST /wp-json/post-translations/v1/posts/<id>/translations`.
   It writes meta only: `post_modified` is untouched and no revision is created.
 
@@ -75,8 +87,8 @@ plugin only adds the UI and the REST surface on top of it.
 
 = Can the original language be something other than English? =
 
-Yes — set `pt_base_language`. The original is always the post's own fields, so
-"original" simply means "the one that is not stored in meta".
+Yes — set `pt_base_language` for the site-wide default. The original is always the
+post's own fields, so "original" simply means "the one that is not stored in meta".
 
 Note that switching the original language of an existing site means moving content:
 the translations have to be written back into the native fields, and the previous
@@ -84,8 +96,19 @@ original moved into meta. Plan for a migration.
 
 = Do all posts have to share the same original language? =
 
-At the moment, yes: the original language is a site-wide setting. A per-post
-override (some posts written in Chinese, others in English) is not supported yet.
+No. The meta box has an "Original language" selector: any post can declare a
+different original from the site default. Its native fields then belong to that
+language, and every other declared language becomes a translation of it. Posts
+whose original equals the filtered language are also excluded from the
+"missing translation" list.
+
+= What about featured images? =
+
+The original keeps using the native WordPress featured image. Every translation
+can set its own cover through the media library (in the meta box, the full-page
+editor or the block-editor modal). Empty means the front end falls back to the
+original's featured image. The REST payload exposes the chosen attachment as
+`featured_image` (ID) and `featured_image_url`.
 
 = Is the HTML in a translation sanitized? =
 
@@ -98,6 +121,55 @@ The admin styles use logical properties (`margin-inline-start` and friends), so 
 UI mirrors correctly under an RTL locale.
 
 == Changelog ==
+
+= 1.6.5 =
+* Removed the "Front-end URL" preview line and the `pt_preview_url` /
+  `pt_preview_base` filters: the URL was assembled from site-config rules rather
+  than a real permalink, and a stale guess invites mistakes. Sites that want it
+  can reintroduce it as a filter of their own.
+
+= 1.6.4 =
+* The body editor gets its own postbox header in the full-page editor (all
+  sections now read the same way), with the editor kept on the native
+  classic-editor layout inside.
+* Every text field now shows a live character counter: full-page editor (title,
+  excerpt, body and custom fields, including TinyMCE content), the classic
+  meta box and the block-editor modal.
+
+= 1.6.3 =
+* The full-page editor: the title field gets its own postbox header, and the body
+  editor is rendered unboxed like the native classic editor instead of inside a
+  card.
+* The featured image preview falls back to the original's featured image when the
+  translation has none (meta box, full-page editor and block-editor modal); the
+  stored value stays empty until a cover is picked for that translation.
+
+= 1.6.2 =
+* The featured image picker now sits above the body field everywhere (meta box,
+  full-page editor, block-editor modal).
+* The full-page editor rebuilt on native wp-admin structures: core `#titlediv`
+  title with the original placeholder behaviour, excerpt / featured image / body
+  as regular postboxes, `nav-tab` language switcher — spacing and typography
+  follow core (`#title` 1.7em, `#excerpt` 4em, postbox `inside` paddings).
+
+= 1.6.1 =
+* The "Languages" column now shows one line per language in a `dot + language`
+  format (green dot = translated, grey ring = missing, original in bold), matching
+  the status-column look used elsewhere in the admin.
+
+= 1.6.0 =
+* Per-post original language: an "Original language" selector in the meta box lets
+  any post override the site default (`pt_base_lang` meta, exposed over REST as the
+  read-only `pt_base_language` field). A post written in Chinese can simply declare
+  Chinese as its original; translation UI, list column, full-page editor, missing
+  filter and REST writes all follow the effective original.
+* Per-language featured images: each translation can pick its own cover through the
+  native media library (meta box, full-page editor and block-editor modal), stored
+  as an attachment ID and exposed via `featured_image` / `featured_image_url`.
+* Admin surfaces now lean on native WordPress components: `nav-tab` tabs in the
+  meta box, plain links with a `dashicons-yes` marker in the posts list column,
+  `wp.media` for cover picking.
+* POT template and the Simplified Chinese translation refreshed for the new strings.
 
 = 1.5.0 =
 * Every user-facing string is now translatable (`post-translations` text domain),
