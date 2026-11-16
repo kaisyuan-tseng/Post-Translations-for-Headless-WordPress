@@ -17,7 +17,7 @@
 
   /** 运行时配置（语言入口、媒体弹窗文案、计数器词条） */
   function conf() {
-    return window.ptAdmin || {};
+    return window.posttransAdmin || {};
   }
 
   /* ------------------------------- 字符计数器（所有文本编辑栏） */
@@ -52,8 +52,8 @@
 
   function initCounters(scope) {
     Array.prototype.forEach.call((scope || document).querySelectorAll(".posttrans__count"), function (box) {
-      if (box.getAttribute("data-pt-bound")) return;
-      box.setAttribute("data-pt-bound", "1");
+      if (box.getAttribute("data-posttrans-bound")) return;
+      box.setAttribute("data-posttrans-bound", "1");
       var field = document.getElementById(box.getAttribute("data-for"));
       if (!field) return;
       field.addEventListener("input", function () { refreshCount(box); });
@@ -103,7 +103,7 @@
 
   /** 切换标签页 */
   function activate(lang) {
-    var tabs = document.querySelectorAll(".posttrans__tab");
+    var tabs = document.querySelectorAll(".nav-tab[data-posttrans-tab]");
     var panels = document.querySelectorAll(".posttrans__panel");
 
     Array.prototype.forEach.call(tabs, function (tab) {
@@ -125,15 +125,15 @@
   }
 
   document.addEventListener("click", function (event) {
-    var tab = event.target.closest && event.target.closest(".posttrans__tab");
+    var tab = event.target.closest && event.target.closest(".nav-tab[data-posttrans-tab]");
     if (!tab) return;
     event.preventDefault();
     activate(tab.getAttribute("data-posttrans-tab"));
   });
 
-  /* 从文章列表点某个语言的入口进来（?pt_lang=xx）：直接切到那个标签页 */
+  /* 从文章列表点某个语言的入口进来（?posttrans_lang=xx）：直接切到那个标签页 */
   (function openFromList() {
-    var wanted = (window.ptAdmin && window.ptAdmin.openLang) || "";
+    var wanted = (window.posttransAdmin && window.posttransAdmin.openLang) || "";
     if (!wanted) return;
     var ready = function () {
       activate(wanted);
@@ -171,31 +171,31 @@
   function applyAttachment(box, att) {
     if (!box || !att) return;
     var input = box.querySelector('input[type="hidden"]');
-    var preview = box.querySelector(".pt-featured__preview");
+    var preview = box.querySelector(".posttrans-featured__preview");
     if (!input || !preview) return;
 
     var size = att.sizes && (att.sizes.medium || att.sizes.thumbnail);
     var url = size ? size.url : att.url;
 
     input.value = att.id || "";
-    preview.innerHTML = url ? '<img src="' + url + '" alt="" />' : '<div class="pt-featured__empty"></div>';
+    preview.innerHTML = url ? '<img src="' + url + '" alt="" />' : '<div class="posttrans-featured__empty"></div>';
     toggleLinks(box, !!att.id);
   }
 
   function toggleLinks(box, has) {
-    var remove = box.querySelector(".pt-featured__remove");
-    var sep = box.querySelector(".pt-featured__sep");
+    var remove = box.querySelector(".posttrans-featured__remove");
+    var sep = box.querySelector(".posttrans-featured__sep");
     if (remove) remove.classList.toggle("is-hidden", !has);
     if (sep) sep.classList.toggle("is-hidden", !has);
   }
 
   document.addEventListener("click", function (event) {
-    var setLink = event.target.closest && event.target.closest(".pt-featured__set");
-    var removeLink = event.target.closest && event.target.closest(".pt-featured__remove");
+    var setLink = event.target.closest && event.target.closest(".posttrans-featured__set");
+    var removeLink = event.target.closest && event.target.closest(".posttrans-featured__remove");
     if (!setLink && !removeLink) return;
     event.preventDefault();
 
-    var box = (setLink || removeLink).closest(".pt-featured");
+    var box = (setLink || removeLink).closest(".posttrans-featured");
     if (!box) return;
 
     if (setLink) {
@@ -207,9 +207,9 @@
 
     /* 移除：清空 input、恢复虚线空框 */
     var input = box.querySelector('input[type="hidden"]');
-    var preview = box.querySelector(".pt-featured__preview");
+    var preview = box.querySelector(".posttrans-featured__preview");
     if (input) input.value = "";
-    if (preview) preview.innerHTML = '<div class="pt-featured__empty"></div>';
+    if (preview) preview.innerHTML = '<div class="posttrans-featured__empty"></div>';
     toggleLinks(box, false);
   });
 

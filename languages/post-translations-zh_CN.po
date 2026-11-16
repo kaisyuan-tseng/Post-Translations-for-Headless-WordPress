@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Post Translations 1.6.0\n"
+"Project-Id-Version: Post Translations 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -198,3 +198,9 @@ msgstr "已完成 %1$d / %2$d 种译文。保存后需重新构建站点才会�
 
 msgid "Reload"
 msgstr "重新读取"
+
+msgid "Per-language translations stored on this single post."
+msgstr "存放在这篇文章上的各语言译文。"
+
+msgid "Language code of the post original (native fields)."
+msgstr "文章原文的语言代码（原生字段）。"

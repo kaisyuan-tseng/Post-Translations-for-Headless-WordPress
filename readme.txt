@@ -1,10 +1,10 @@
 === Post Translations ===
 Contributors: kaisyuan-tseng
-Tags: translation, multilingual, i18n, meta, headless, polylang-alternative
+Tags: translation, multilingual, i18n, meta, headless
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.6.5
+Stable tag: 2.0.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,7 +13,7 @@ Keep one post per article and attach every language to it. The posts list gives 
 == Description ==
 
 Out of the box, a WordPress post has one title, one excerpt and one body. The usual
-way to publish it in several languages (Polylang, WPML) is *one post per language*:
+way to publish it in several languages is *one post per language*:
 the posts list fills up with near-duplicates, slugs have to be kept in sync, and
 sticky flags, categories and revisions all multiply.
 
@@ -36,7 +36,7 @@ What you get in the admin:
   (picked from the native media library); when left empty the original's featured
   image is used.
 * **A per-post original language.** The site-wide original comes from the
-  `pt_base_language` filter, and the Translations meta box lets any post override
+  `posttrans_base_language` filter, and the Translations meta box lets any post override
   it — a post written in Chinese simply declares Chinese as its original.
 * **A sidebar panel in the block editor** for quick edits without leaving the post.
   A classic-editor meta box is included as well.
@@ -48,24 +48,24 @@ The plugin implements the *mechanism*; every site decision is injected through a
 filter. It ships with no languages, no URL scheme and no assumptions about your
 stack — until you declare a language, nothing is shown (and the admin tells you how).
 
-* `pt_languages` — the language list: `code => [ label, short, meta_prefix? ]`.
-* `pt_base_language` — which language is the original by default (defaults to
+* `posttrans_languages` — the language list: `code => [ label, short, meta_prefix? ]`.
+* `posttrans_base_language` — which language is the original by default (defaults to
   `en / English / EN`). The original can be any language, including Chinese or
   Arabic; individual posts can override it from the meta box.
-* `pt_fields` — fields to translate, default `title / excerpt / body`. Every
+* `posttrans_fields` — fields to translate, default `title / excerpt / body`. Every
   language also carries a featured image alongside these fields.
-* `pt_field_labels` — field labels in the admin.
-* `pt_field_hints` — per-field help text and an optional character range.
-* `pt_rest_field` — REST field name, default `pt_translations`.
+* `posttrans_field_labels` — field labels in the admin.
+* `posttrans_field_hints` — per-field help text and an optional character range.
+* `posttrans_rest_field` — REST field name, default `posttrans_translations`.
 
 `examples/site-config.php` in the plugin folder is a ready-to-copy configuration file.
 
 == REST ==
 
-* Every post gains a `pt_translations` field:
+* Every post gains a `posttrans_translations` field:
   `{ "zh-hans": { "title": "", "excerpt": "", "body": "", "featured_image": 12,
   "featured_image_url": "" }, ... }` — readable and writable. The original
-  language of each post is exposed separately as the read-only `pt_base_language`
+  language of each post is exposed separately as the read-only `posttrans_base_language`
   field, so headless front ends know which locale maps to the native fields.
 * Dedicated endpoint `GET|POST /wp-json/post-translations/v1/posts/<id>/translations`.
   It writes meta only: `post_modified` is untouched and no revision is created.
@@ -82,12 +82,12 @@ stack — until you declare a language, nothing is shown (and the admin tells yo
 
 = Will I lose data if I deactivate the plugin? =
 
-No. Translations are ordinary post meta (`pt_<language>_title` and friends). The
+No. Translations are ordinary post meta (`posttrans_<language>_title` and friends). The
 plugin only adds the UI and the REST surface on top of it.
 
 = Can the original language be something other than English? =
 
-Yes — set `pt_base_language` for the site-wide default. The original is always the
+Yes — set `posttrans_base_language` for the site-wide default. The original is always the
 post's own fields, so "original" simply means "the one that is not stored in meta".
 
 Note that switching the original language of an existing site means moving content:
@@ -121,6 +121,25 @@ The admin styles use logical properties (`margin-inline-start` and friends), so 
 UI mirrors correctly under an RTL locale.
 
 == Changelog ==
+
+= 2.0.0 =
+* Breaking: all global symbols now use the `posttrans_` prefix (was the 2-letter
+  `pt_`) — functions, filters, post-meta keys, REST field names, nonce actions,
+  menu slug and admin CSS classes. This satisfies the WordPress.org prefix rule.
+* Breaking: REST fields renamed to `posttrans_translations` and
+  `posttrans_base_language`; the old `pt_*` fields are removed, not aliased.
+  Headless front ends must be updated to the new field names.
+* Breaking: no data migration is performed. Existing `pt_*` translation meta is
+  left in the database but is no longer read; start fresh or migrate manually.
+* Filters renamed accordingly: `posttrans_languages`, `posttrans_base_language`,
+  `posttrans_fields`, `posttrans_field_labels`, `posttrans_field_hints`,
+  `posttrans_rest_field`. Update your mu-plugin site config in the same deploy.
+* Fixed: the classic-editor language tabs did not switch (JS selector mismatch).
+* Fixed: block-editor and full-page-editor strings are now translated via
+  `wp.i18n` JSON catalogues (`wp_set_script_translations`).
+* Admin inline `<script>`/`<style>` blocks moved to `assets/editor-page.js` and
+  `assets/admin.css`; inline JSON now uses XSS-safe encoding flags.
+* Added `uninstall.php` and a bundled `LICENSE.txt` (GPL-2.0-or-later).
 
 = 1.6.5 =
 * Removed the "Front-end URL" preview line and the `pt_preview_url` /
@@ -159,8 +178,8 @@ UI mirrors correctly under an RTL locale.
 
 = 1.6.0 =
 * Per-post original language: an "Original language" selector in the meta box lets
-  any post override the site default (`pt_base_lang` meta, exposed over REST as the
-  read-only `pt_base_language` field). A post written in Chinese can simply declare
+  any post override the site default (`posttrans_base_lang` meta, exposed over REST as the
+  read-only `posttrans_base_language` field). A post written in Chinese can simply declare
   Chinese as its original; translation UI, list column, full-page editor, missing
   filter and REST writes all follow the effective original.
 * Per-language featured images: each translation can pick its own cover through the
@@ -184,7 +203,7 @@ UI mirrors correctly under an RTL locale.
 = 1.4.1 =
 * Fixed: the "missing translation" filter could push an empty string into
   `meta_query` when merging with an existing one.
-* Asset version numbers now follow a single `PT_VERSION` constant.
+* Asset version numbers now follow a single `POSTTRANS_VERSION` constant.
 
 = 1.4.0 =
 * Generic rewrite: languages, fields, REST field name and front-end URL are all

@@ -1,0 +1,208 @@
+{
+ "translation-revision-date": "2026-11-09 00:00+0800",
+ "generator": "build-l10n.py",
+ "source": "assets/editor.js",
+ "domain": "post-translations",
+ "locale_data": {
+  "post-translations": {
+   "": {
+    "domain": "post-translations",
+    "lang": "zh_CN",
+    "plural-forms": "nplurals=1; plural=0;",
+    "language": "Chinese (Simplified)"
+   },
+   "Translations": [
+    "多语言译文"
+   ],
+   "Title": [
+    "标题"
+   ],
+   "Excerpt": [
+    "摘要"
+   ],
+   "Body": [
+    "正文"
+   ],
+   "The original (%s) is the title, excerpt, content and featured image in the editor above. Fill in one tab per language; any language left empty falls back to the original on the front end.": [
+    "原文（%s）就是页面顶部编辑器里的标题、摘要、正文与特色图像。下面按语言分标签页填译文；哪个语言留空，前台就回退显示原文。"
+   ],
+   "Original language": [
+    "原文语言"
+   ],
+   "%s (site default)": [
+    "%s（站点默认）"
+   ],
+   "The original keeps its content in the post fields; every other declared language becomes a translation.": [
+    "原文的内容就放在文章自身字段里，其余声明的语言都作为译文。"
+   ],
+   "Featured image": [
+    "封面图"
+   ],
+   "Set featured image": [
+    "设置封面图"
+   ],
+   "Remove featured image": [
+    "移除封面图"
+   ],
+   "Leave empty to use the original featured image.": [
+    "留空则使用原文的封面图。"
+   ],
+   "This post is written in %s, so its content lives in the post fields.": [
+    "这篇文章的原文语言是%s，内容就在文章自身字段里。"
+   ],
+   "Open the post editor": [
+    "打开文章编辑器"
+   ],
+   "Choose the featured image for this translation": [
+    "为这篇译文选择封面图"
+   ],
+   "Use as featured image": [
+    "设为封面图"
+   ],
+   "Replace image": [
+    "更换封面图"
+   ],
+   "Original: ": [
+    "原文："
+   ],
+   "Change it in the Translations box below the editor — it is saved with the post.": [
+    "在编辑器下方的「多语言译文」面板里修改，随文章一起保存。"
+   ],
+   "%s (original)": [
+    "%s（原文）"
+   ],
+   "Translation exists": [
+    "已有译文"
+   ],
+   "The original content lives in the editor above — nothing to fill in here. Languages are declared through the %s filter.": [
+    "原文内容就是上面编辑器里的标题、摘要与正文，这里不用重复填。语言清单由 %s 过滤器声明。"
+   ],
+   "Edit translation": [
+    "编辑译文"
+   ],
+   "Missing parameters.": [
+    "参数不完整。"
+   ],
+   "You are not allowed to edit this post.": [
+    "你没有编辑这篇文章的权限。"
+   ],
+   "The post does not exist or has been deleted.": [
+    "文章不存在或已被删除。"
+   ],
+   "No languages have been declared yet. Add them through the %s filter.": [
+    "还没有声明任何语言，请先用 %s 过滤器配置。"
+   ],
+   "Edit %s translation": [
+    "编辑「%s」译文"
+   ],
+   "Edit %s original": [
+    "编辑 %s 原文"
+   ],
+   "Saved the %s translation.": [
+    "已保存%s译文。"
+   ],
+   "Original:": [
+    "原文："
+   ],
+   "Has content": [
+    "已有内容"
+   ],
+   "Save %s translation": [
+    "保存%s译文"
+   ],
+   "Only this translation is written; the %s original stays untouched.": [
+    "只写这一语言的译文，%s原文不受影响。"
+   ],
+   "%s character": [
+    "%s 个字符"
+   ],
+   "%s characters": [
+    "%s 个字符"
+   ],
+   "Languages": [
+    "语言"
+   ],
+   "Edit the %s original": [
+    "编辑文章本体（%s）"
+   ],
+   "Add %s translation": [
+    "添加%s译文"
+   ],
+   "All translation statuses": [
+    "全部译文状态"
+   ],
+   "Missing %s translation": [
+    "缺%s译文"
+   ],
+   "no languages have been declared yet, so no translation UI is shown. Declare them through the %s filter, for example:": [
+    "还没有声明任何语言，因此后台不会出现译文入口。用 %s 过滤器声明即可，例如："
+   ],
+   "(no title)": [
+    "（无标题）"
+   ],
+   "Not translated": [
+    "未翻译"
+   ],
+   "Edit": [
+    "编辑"
+   ],
+   "Add": [
+    "添加"
+   ],
+   "Open the full-page editor to change title, excerpt and body together.": [
+    "在整篇编辑页里同时改标题、摘要与正文"
+   ],
+   "Full page": [
+    "整篇"
+   ],
+   "%s translation saved.": [
+    "%s译文已保存"
+   ],
+   "Could not save the translation.": [
+    "保存失败"
+   ],
+   "Cancel": [
+    "取消"
+   ],
+   "Saving…": [
+    "保存中…"
+   ],
+   "Save translation": [
+    "保存译文"
+   ],
+   "Clear": [
+    "清空"
+   ],
+   "This %s version shares the same URL as the original — only the language prefix differs. Empty fields fall back to the original on the front end. HTML is allowed in the body.": [
+    "这篇%s译文与原文共用同一个地址，只差语言前缀；留空的字段前端会回退原文。正文可以写 HTML。"
+   ],
+   "Leave empty to use the original title": [
+    "留空则前端显示原文标题"
+   ],
+   "Leave empty to use the original excerpt": [
+    "留空则前端显示原文摘要"
+   ],
+   "Body (HTML)": [
+    "正文（HTML）"
+   ],
+   "Save the post as a draft first, then come back to edit the translation.": [
+    "先保存草稿，再回来编辑译文。"
+   ],
+   "Could not load translations.": [
+    "读取失败"
+   ],
+   "%1$d of %2$d translations filled in. Rebuild the site for changes to reach the front end.": [
+    "已完成 %1$d / %2$d 种译文。保存后需重新构建站点才会出现在前端。"
+   ],
+   "Reload": [
+    "重新读取"
+   ],
+   "Per-language translations stored on this single post.": [
+    "存放在这篇文章上的各语言译文。"
+   ],
+   "Language code of the post original (native fields).": [
+    "文章原文的语言代码（原生字段）。"
+   ]
+  }
+ }
+}

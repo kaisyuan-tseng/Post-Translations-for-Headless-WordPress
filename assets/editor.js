@@ -48,7 +48,7 @@
   var __ = wp.i18n.__;
   var sprintf = wp.i18n.sprintf;
 
-  var CONF = window.ptEditor || {};
+  var CONF = window.posttransEditor || {};
   var LANGS = CONF.langs || [];
 
   /** 走专用端点，带上 nonce（区块编辑器里 wp-api-fetch 已注册中间件，这里不重复加） */
@@ -64,7 +64,7 @@
   /** 单语言整篇编辑页的地址（标题 / 摘要 / 正文都在那一页里） */
   function editorPageUrl(code) {
     var id = select("core/editor").getCurrentPostId();
-    return (CONF.editorBase || "admin.php?page=pt-editor") + "&post=" + id + "&lang=" + code;
+    return (CONF.editorBase || "admin.php?page=posttrans-editor") + "&post=" + id + "&lang=" + code;
   }
 
   function notify(message, status) {
@@ -77,7 +77,7 @@
   /** 当前生效的原文语言代码（meta 覆盖值或站点默认） */
   function currentBase() {
     var meta = select("core/editor").getEditedPostAttribute("meta");
-    return (meta && meta.pt_base_lang) || CONF.base || "";
+    return (meta && meta.posttrans_base_lang) || CONF.base || "";
   }
 
   /** 一个语言的状态行：绿点/空心点 + 名称 + 状态 + 编辑按钮 */
@@ -293,7 +293,7 @@
     );
   }
 
-  /* 从文章列表点某个语言的入口进来时带着 ?pt_lang=xx，读到数据后自动弹出该语言 */
+  /* 从文章列表点某个语言的入口进来时带着 ?posttrans_lang=xx，读到数据后自动弹出该语言 */
   var pendingLang = CONF.openLang || "";
 
   function PanelBody() {

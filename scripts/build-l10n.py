@@ -1,18 +1,24 @@
-"""One-off helper: regenerate the POT template and compile the zh_CN MO file.
+"""One-off helper: regenerate all locale artifacts from the zh_CN PO file.
 
 Usage: python build-l10n.py
 Reads languages/post-translations-zh_CN.po, writes:
-  - languages/post-translations.pot  (same msgids, empty msgstr)
-  - languages/post-translations-zh_CN.mo (compiled binary catalog)
+  - languages/post-translations.pot             (template, empty msgstr)
+  - languages/post-translations-zh_CN.mo        (compiled PHP/gettext catalog)
+  - languages/post-translations-zh_CN.json      (Jed catalog for wp.i18n in JS)
 """
 
 import os
 import struct
 import re
+import json
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG_DIR = os.path.normpath(os.path.join(HERE, "..", "languages"))
 PO_PATH = os.path.join(LANG_DIR, "post-translations-zh_CN.po")
+
+# Keep the POT header version in sync with the plugin header / readme stable tag.
+PROJECT_VERSION = "2.0.0"
+POT_PLURAL_FORMS = "nplurals=2; plural=(n != 1);"
 
 ENTRY_RE = re.compile(
     r'(?:#\.[^\n]*\n)*'                     # extractor comments (skipped)
@@ -44,14 +50,20 @@ def parse_po(text: str):
     return header, entries
 
 
+def header_value(header: str, key: str, default: str = "") -> str:
+    """Read a single field from a PO header block."""
+    m = re.search(r"^" + re.escape(key) + r":\s*(.*)$", header or "", re.M)
+    return m.group(1).strip() if m else default
+
+
 def write_pot(header: str, entries) -> None:
     out = [
         'msgid ""\nmsgstr ""\n'
-        '"Project-Id-Version: Post Translations 1.6.0\\n"\n'
+        f'"Project-Id-Version: Post Translations {PROJECT_VERSION}\\n"\n'
         '"MIME-Version: 1.0\\n"\n'
         '"Content-Type: text/plain; charset=UTF-8\\n"\n'
         '"Content-Transfer-Encoding: 8bit\\n"\n'
-        '"Plural-Forms: nplurals=1; plural=0;\\n"\n'
+        f'"Plural-Forms: {POT_PLURAL_FORMS}\\n"\n'
         '"X-Generator: manual\\n"\n'
     ]
     for msgid, _ in entries:
@@ -65,13 +77,17 @@ def write_mo(header: str, entries) -> None:
     keys, vals = [], []
     # Header entry (msgid "") carries the charset declaration; gettext relies on it.
     keys.append(b"")
+    # Take version and plural rules from the PO header so zh_CN keeps its own
+    # (correct) nplurals=1 instead of inheriting the English template's rules.
+    version = header_value(header, "Project-Id-Version", "Post Translations " + PROJECT_VERSION)
+    plural = header_value(header, "Plural-Forms", "nplurals=1; plural=0;")
     vals.append(
         (
-            "Project-Id-Version: Post Translations 1.6.0\n"
+            f"Project-Id-Version: {version}\n"
             "MIME-Version: 1.0\n"
             "Content-Type: text/plain; charset=UTF-8\n"
             "Content-Transfer-Encoding: 8bit\n"
-            "Plural-Forms: nplurals=1; plural=0;\n"
+            f"Plural-Forms: {plural}\n"
         ).encode("utf-8")
     )
     for msgid, msgstr in entries:
@@ -106,6 +122,38 @@ def write_mo(header: str, entries) -> None:
         fh.write(output)
 
 
+def write_json(header: str, entries) -> None:
+    """Write the Jed-format catalogue consumed by wp.i18n in editor.js.
+
+    WordPress looks for {domain}-{locale}.json next to the script's textdomain
+    path. The header entry's `domain` is rewritten by WP at runtime, but we set
+    it here too so the file is valid if loaded directly.
+    """
+    domain = "post-translations"
+    lang = header_value(header, "Language", "zh_CN") or "zh_CN"
+    plural = header_value(header, "Plural-Forms", "nplurals=1; plural=0;")
+    header_entry = {
+        "domain": domain,
+        "lang": lang,
+        "plural-forms": plural,
+        "language": header_value(header, "Language-Team", ""),
+    }
+    messages = {"": header_entry}
+    for msgid, msgstr in entries:
+        # wp.i18n expects an array of plural forms; zh_CN has a single form.
+        messages[msgid] = [msgstr] if msgstr else []
+    data = {
+        "translation-revision-date": header_value(header, "PO-Revision-Date", ""),
+        "generator": "build-l10n.py",
+        "source": "assets/editor.js",
+        "domain": domain,
+        "locale_data": {domain: messages},
+    }
+    with open(os.path.join(LANG_DIR, "post-translations-zh_CN.json"), "w", encoding="utf-8") as fh:
+        json.dump(data, fh, ensure_ascii=False, indent=1)
+        fh.write("\n")
+
+
 def main() -> None:
     with open(PO_PATH, encoding="utf-8") as fh:
         text = fh.read()
@@ -113,7 +161,8 @@ def main() -> None:
     print(f"parsed {len(entries)} entries; header={'ok' if header else 'missing'}")
     write_pot(header, entries)
     write_mo(header, entries)
-    print("wrote post-translations.pot and post-translations-zh_CN.mo")
+    write_json(header, entries)
+    print("wrote post-translations.pot, post-translations-zh_CN.mo and .json")
 
 
 if __name__ == "__main__":

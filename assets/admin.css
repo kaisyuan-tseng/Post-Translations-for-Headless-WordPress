@@ -1,0 +1,83 @@
+/*
+ * Post Translations — 后台样式（从 PHP 内联样式外置而来）
+ *
+ * 一份表覆盖所有后台屏幕：列表列、metabox 面板、单语言整篇编辑页、封面选择框。
+ * 只补核心 wp-admin（edit.css/common.css）没覆盖的部分，规格沿用核心。
+ * 全部使用逻辑属性，RTL 下自动镜像。
+ */
+
+/* ---------------------------------------------------------------- 列表列 */
+.fixed .column-posttrans_lang { width: 96px; }
+.posttrans-langs { display: block; }
+.posttrans-lang { display: block; font-size: 12px; line-height: 1.9; color: #50575e; text-decoration: none; white-space: nowrap; }
+.posttrans-lang:hover { color: #2271b1; }
+.posttrans-lang.is-base { font-weight: 600; }
+.posttrans-dot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; vertical-align: -1px; }
+.posttrans-dot.is-ok { background: #00a32a; }
+.posttrans-dot.is-none { box-shadow: inset 0 0 0 1.5px #c3c4c7; }
+
+/* ------------------------------------------------------------ metabox 面板 */
+.posttrans__intro { max-width: 78ch; margin: 4px 0 12px; color: #50575e; }
+.posttrans__hint { max-width: 78ch; color: #646970; font-size: 12px; line-height: 1.6; }
+.posttrans__base { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.posttrans__base select { max-width: 220px; }
+.posttrans__base-hint { flex-basis: 100%; color: #646970; font-size: 12px; }
+.posttrans__tabs { margin-bottom: 12px; }
+.posttrans__dot { display: inline-block; width: 6px; height: 6px; margin-inline-start: 6px; border-radius: 50%; background: #00a32a; vertical-align: middle; }
+.posttrans__panel { display: none; padding-top: 8px; }
+.posttrans__panel.is-active { display: block; }
+.posttrans__field { margin: 0 0 12px; }
+.posttrans__field > label { display: block; margin-bottom: 4px; font-weight: 600; }
+.posttrans .wp-editor-wrap { margin-bottom: 8px; }
+.posttrans__count { display: block; margin-top: 4px; color: #646970; font-size: 12px; }
+.posttrans__featured { max-width: 420px; }
+
+/* ------------------------------------------------------ 单语言整篇编辑页 */
+.posttrans-ed { max-width: 1040px; }
+.posttrans-ed .wp-heading-inline { margin-inline-end: 10px; }
+.posttrans-ed__source { margin: 14px 0 0; color: #50575e; }
+.posttrans-ed__source a { text-decoration: none; }
+.posttrans-ed__sep { margin: 0 8px; color: #c3c4c7; }
+.posttrans-ed__langs { margin: 18px 0 20px; }
+.posttrans-ed__dot { display: inline-block; width: 6px; height: 6px; margin-inline-start: 6px; border-radius: 50%; background: #00a32a; vertical-align: middle; }
+/* 标题：#titlediv/#title 的核心规格（edit.css），补回默认输入框边框 */
+.posttrans-ed #titlediv { position: relative; margin: 0 0 4px; }
+.posttrans-ed #titlewrap { border: 0; padding: 0; }
+.posttrans-ed #posttrans_title {
+	padding: 3px 8px;
+	font-size: 1.7em;
+	line-height: 100%;
+	height: 1.7em;
+	width: 100%;
+	outline: none;
+	margin: 0 0 3px;
+	background-color: #fff;
+	border: 1px solid #8c8f94;
+	border-radius: 3px;
+	box-sizing: border-box;
+}
+.posttrans-ed #posttrans_title:focus { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; }
+.posttrans-ed .posttrans-ed__prompt { color: #646970; position: absolute; font-size: 1.7em; padding: 9px 10px; pointer-events: none; }
+/* 摘要：#excerpt 的核心规格；无右侧发布框，撤掉核心浮动 */
+.posttrans-ed #post-body { float: none; margin-right: 0; width: auto; }
+.posttrans-ed #post-body-content { float: none; width: auto; min-width: 0; }
+.posttrans-ed .posttrans-ed__excerpt { display: block; width: 100%; height: 4em; margin: 12px 0 0; }
+/* inside 顶部补齐间距（核心 .inside 顶部为 0） */
+.posttrans-ed .postbox .inside { padding-top: 12px; }
+.posttrans-ed .postbox .inside #titlediv { margin: 0; }
+.posttrans-ed .postbox .inside #posttrans_title { margin: 0; }
+.posttrans-ed .posttrans-ed__count { margin-inline-start: 6px; }
+.posttrans-ed .posttrans-ed__count.is-ok { color: #007017; }
+.posttrans-ed .posttrans-ed__count.is-short { color: #996800; }
+.posttrans-ed .posttrans-ed__count.is-long { color: #b32d2e; }
+.posttrans-ed .howto { margin: 6px 0 0; }
+.posttrans-ed .posttrans-featured { margin-top: 12px; }
+.posttrans-ed__actions { display: flex; align-items: center; gap: 14px; margin: 16px 0 40px; }
+.posttrans-ed__note { color: #646970; font-size: 12px; }
+
+/* ------------------------------------------------------------ 封面选择框 */
+.posttrans-featured__preview img { display: block; max-width: 100%; height: auto; border: 1px solid #dcdcde; border-radius: 2px; }
+.posttrans-featured__empty { box-sizing: border-box; width: 100%; height: 110px; border: 1px dashed #c3c4c7; border-radius: 2px; background: #f6f7f7; }
+.posttrans-featured__links { margin: 6px 0 0; }
+.posttrans-featured__links .is-hidden { display: none; }
+.posttrans-featured__sep { margin: 0 6px; color: #c3c4c7; }
