@@ -1,13 +1,13 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Post Translations 2.0.0\n"
+"Project-Id-Version: Post Translations for Headless WordPress 2.2.1\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: manual\n"
 
-msgid "Translations"
+msgid "Language versions"
 msgstr ""
 
 msgid "Title"
@@ -19,16 +19,7 @@ msgstr ""
 msgid "Body"
 msgstr ""
 
-msgid "The original (%s) is the title, excerpt, content and featured image in the editor above. Fill in one tab per language; any language left empty falls back to the original on the front end."
-msgstr ""
-
 msgid "Original language"
-msgstr ""
-
-msgid "%s (site default)"
-msgstr ""
-
-msgid "The original keeps its content in the post fields; every other declared language becomes a translation."
 msgstr ""
 
 msgid "Featured image"
@@ -49,6 +40,9 @@ msgstr ""
 msgid "Open the post editor"
 msgstr ""
 
+msgid "Preview this version"
+msgstr ""
+
 msgid "Choose the featured image for this translation"
 msgstr ""
 
@@ -58,19 +52,7 @@ msgstr ""
 msgid "Replace image"
 msgstr ""
 
-msgid "Original: "
-msgstr ""
-
-msgid "Change it in the Translations box below the editor — it is saved with the post."
-msgstr ""
-
 msgid "%s (original)"
-msgstr ""
-
-msgid "Translation exists"
-msgstr ""
-
-msgid "The original content lives in the editor above — nothing to fill in here. Languages are declared through the %s filter."
 msgstr ""
 
 msgid "Edit translation"
@@ -118,18 +100,6 @@ msgstr ""
 msgid "Languages"
 msgstr ""
 
-msgid "Edit the %s original"
-msgstr ""
-
-msgid "Add %s translation"
-msgstr ""
-
-msgid "All translation statuses"
-msgstr ""
-
-msgid "Missing %s translation"
-msgstr ""
-
 msgid "no languages have been declared yet, so no translation UI is shown. Declare them through the %s filter, for example:"
 msgstr ""
 
@@ -143,12 +113,6 @@ msgid "Edit"
 msgstr ""
 
 msgid "Add"
-msgstr ""
-
-msgid "Open the full-page editor to change title, excerpt and body together."
-msgstr ""
-
-msgid "Full page"
 msgstr ""
 
 msgid "%s translation saved."
@@ -187,7 +151,7 @@ msgstr ""
 msgid "Could not load translations."
 msgstr ""
 
-msgid "%1$d of %2$d translations filled in. Rebuild the site for changes to reach the front end."
+msgid "%1$d of %2$d translations filled in."
 msgstr ""
 
 msgid "Reload"
@@ -197,4 +161,73 @@ msgid "Per-language translations stored on this single post."
 msgstr ""
 
 msgid "Language code of the post original (native fields)."
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Language..."
+msgstr ""
+
+msgid "Set as original"
+msgstr ""
+
+msgid "Set the original language first, then add other languages."
+msgstr ""
+
+msgid "Delete the original language setting and return to the default (no language match, output as-is)?"
+msgstr ""
+
+msgid "Delete the other language versions first."
+msgstr ""
+
+msgid "Language version"
+msgstr ""
+
+msgid "Language version saved."
+msgstr ""
+
+msgid "Post: %s"
+msgstr ""
+
+msgid "The %s version has not been added to this post, so the original is shown instead."
+msgstr ""
+
+msgid "Back to original"
+msgstr ""
+
+msgid "Editing"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Delete the %s translation? Its content will be deleted."
+msgstr ""
+
+msgid "Done"
+msgstr ""
+
+msgid "No language versions yet."
+msgstr ""
+
+msgid "Could not save. Please try again."
+msgstr ""
+
+msgid "Invalid language."
+msgstr ""
+
+msgid "Invalid action."
+msgstr ""
+
+msgid "Click a language to edit that version."
+msgstr ""
+
+msgid "No language versions have been added to this post yet. <a href=\"%s\">Add one from Quick Edit in the posts list.</a>"
+msgstr ""
+
+msgid "Original"
+msgstr ""
+
+msgid "Switch the original language to %1$s? The current original (%2$s) will be saved as a translation, and the %1$s version will be moved into the post fields."
 msgstr ""

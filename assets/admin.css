@@ -6,38 +6,62 @@
  * 全部使用逻辑属性，RTL 下自动镜像。
  */
 
-/* ---------------------------------------------------------------- 列表列 */
-.fixed .column-posttrans_lang { width: 96px; }
-.posttrans-langs { display: block; }
-.posttrans-lang { display: block; font-size: 12px; line-height: 1.9; color: #50575e; text-decoration: none; white-space: nowrap; }
-.posttrans-lang:hover { color: #2271b1; }
-.posttrans-lang.is-base { font-weight: 600; }
-.posttrans-dot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; vertical-align: -1px; }
+/* ---------------------------------------------------------------- 语言圆点 */
+.posttrans-dot { display: inline-block; width: 9px; height: 9px; margin-inline-end: 6px; border-radius: 50%; vertical-align: -1px; }
 .posttrans-dot.is-ok { background: #00a32a; }
 .posttrans-dot.is-none { box-shadow: inset 0 0 0 1.5px #c3c4c7; }
 
-/* ------------------------------------------------------------ metabox 面板 */
-.posttrans__intro { max-width: 78ch; margin: 4px 0 12px; color: #50575e; }
-.posttrans__hint { max-width: 78ch; color: #646970; font-size: 12px; line-height: 1.6; }
-.posttrans__base { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
-.posttrans__base select { max-width: 220px; }
-.posttrans__base-hint { flex-basis: 100%; color: #646970; font-size: 12px; }
-.posttrans__tabs { margin-bottom: 12px; }
-.posttrans__dot { display: inline-block; width: 6px; height: 6px; margin-inline-start: 6px; border-radius: 50%; background: #00a32a; vertical-align: middle; }
-.posttrans__panel { display: none; padding-top: 8px; }
-.posttrans__panel.is-active { display: block; }
-.posttrans__field { margin: 0 0 12px; }
-.posttrans__field > label { display: block; margin-bottom: 4px; font-weight: 600; }
-.posttrans .wp-editor-wrap { margin-bottom: 8px; }
-.posttrans__count { display: block; margin-top: 4px; color: #646970; font-size: 12px; }
-.posttrans__featured { max-width: 420px; }
+/* ------------------------------------------------------ 快速编辑：语言版本 */
+.posttrans-quick {
+	clear: both;
+	float: none;
+	width: 100%;
+	margin-top: 4px;
+	padding-top: 10px;
+	border-top: 1px solid #f0f0f1;
+}
+.posttrans-quick__legend { padding: 0; margin: 0 0 6px; font-size: 13px; font-weight: 600; line-height: 1.4; }
+/* 语言栏：参照 ifi-lang-bar —— 原文与译文都是标签，管理操作收在铅笔里 */
+.posttrans-quick__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; background: #f6f7f7; border: 1px solid #dcdcde; border-radius: 3px; }
+.posttrans-quick__list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; }
+/* 原文未确立时：语言栏里只放一个原文语言选择 */
+.posttrans-quick select.posttrans-quick__base-setup { box-sizing: border-box; min-width: 190px; height: 26px; min-height: 26px; padding: 0 24px 0 8px; font-size: 12px; line-height: 24px; }
+.posttrans-quick__lang-item { display: inline-flex; align-items: stretch; }
+.posttrans-quick__lang-tab { box-sizing: border-box; display: inline-flex; align-items: center; height: 26px; padding: 0 10px; background: #fff; border: 1px solid #c3c4c7; border-radius: 3px; color: #2271b1; font-size: 12px; line-height: 24px; text-decoration: none; }
+a.posttrans-quick__lang-tab:hover { border-color: #2271b1; color: #2271b1; }
+.posttrans-quick__lang-tab.is-base { background: #2271b1; border-color: #2271b1; color: #fff; cursor: default; }
+.posttrans-quick__lang-item.is-editing .posttrans-quick__lang-tab { border-radius: 3px 0 0 3px; border-right: 0; }
+.posttrans-quick__lang-tab .posttrans-dot { width: 7px; height: 7px; margin-inline-end: 5px; }
+.posttrans-quick__lang-edit { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin: 0; padding: 0; background: #fff; border: 1px solid #c3c4c7; border-radius: 0 3px 3px 0; color: #2271b1; cursor: pointer; }
+.posttrans-quick__lang-edit:hover { background: #f0f6fc; border-color: #2271b1; }
+.posttrans-quick__lang-edit .dashicons { width: 16px; height: 16px; font-size: 16px; line-height: 16px; }
+.posttrans-quick__actions { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; padding-top: 8px; border-top: 1px solid #dcdcde; }
+.posttrans-quick__actions-lang { color: #1e1e1e; font-size: 12px; font-weight: 600; }
+.posttrans-quick__actions .button { font-size: 12px; }
+.posttrans-quick__actions .posttrans-quick__delete { color: #b32d2e; border-color: #b32d2e; }
+.posttrans-quick__actions .posttrans-quick__delete:hover,
+.posttrans-quick__actions .posttrans-quick__delete:active { background: #fcf0f1; border-color: #b32d2e; color: #b32d2e; }
+.posttrans-quick__actions .posttrans-quick__delete:focus { border-color: #b32d2e; color: #b32d2e; box-shadow: 0 0 0 var(--wp-admin-border-width-focus, 1.5px) #b32d2e; }
+.posttrans-quick__add { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; }
+/*
+ * select 外面包着一层 <label>：核心的 `.inline-edit-row fieldset label`
+ * 会给它 display:block + margin，模板里的换行空白就撑出一条基线行，
+ * 三个控件于是高低不齐。这里用更高的特异性把它变成规整的 flex 项。
+ */
+.inline-edit-row fieldset .posttrans-quick__add > label { display: flex; align-items: center; margin: 0; }
+.posttrans-quick__add select { min-width: 150px; }
+/* 添加控件 26px 高，与语言标签同高 */
+.posttrans-quick__add select,
+.posttrans-quick__add .button { box-sizing: border-box; height: 26px; min-height: 26px; padding-top: 0; padding-bottom: 0; font-size: 12px; line-height: 24px; }
+.posttrans-quick__error { margin: 6px 0 0; color: #b32d2e; }
+.posttrans-quick [hidden] { display: none; }
+.posttrans-quick.is-busy { opacity: .6; pointer-events: none; }
 
 /* ------------------------------------------------------ 单语言整篇编辑页 */
 .posttrans-ed { max-width: 1040px; }
 .posttrans-ed .wp-heading-inline { margin-inline-end: 10px; }
 .posttrans-ed__source { margin: 14px 0 0; color: #50575e; }
 .posttrans-ed__source a { text-decoration: none; }
-.posttrans-ed__sep { margin: 0 8px; color: #c3c4c7; }
 .posttrans-ed__langs { margin: 18px 0 20px; }
 .posttrans-ed__dot { display: inline-block; width: 6px; height: 6px; margin-inline-start: 6px; border-radius: 50%; background: #00a32a; vertical-align: middle; }
 /* 标题：#titlediv/#title 的核心规格（edit.css），补回默认输入框边框 */
@@ -81,3 +105,65 @@
 .posttrans-featured__links { margin: 6px 0 0; }
 .posttrans-featured__links .is-hidden { display: none; }
 .posttrans-featured__sep { margin: 0 6px; color: #c3c4c7; }
+
+/* ------------------------------------------- 区块编辑器：译文编辑模式标识 */
+
+/*
+ * 画布上方的模式条。通知容器由 core/notices 渲染，样式按内容里的
+ * .posttrans-mode 反选（:has）；不支持 :has 的浏览器只会少掉左边框与
+ * 横向排布，语言标签、语言名与提示仍然可读。
+ */
+.components-notice:has(.posttrans-mode) {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 6px 12px;
+	border-inline-start: 4px solid #2271b1;
+	background: #f0f6fc;
+}
+.components-notice:has(.posttrans-mode) .components-notice__content { flex: 1 1 auto; margin: 0; }
+.components-notice:has(.posttrans-mode) .components-notice__actions { flex: 0 0 auto; margin: 0; }
+.components-notice:has(.posttrans-mode) .components-notice__action { margin: 0; }
+
+.posttrans-mode { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.posttrans-mode__icon { width: 16px; height: 16px; font-size: 16px; line-height: 16px; color: #2271b1; }
+.posttrans-mode__tag {
+	padding: 0 7px;
+	border-radius: 9px;
+	background: #2271b1;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 18px;
+	white-space: nowrap;
+}
+.posttrans-mode__lang { color: #1d2327; font-size: 13px; font-weight: 600; }
+.posttrans-mode__post {
+	max-width: 36ch;
+	overflow: hidden;
+	padding-inline-start: 8px;
+	border-inline-start: 1px solid #c3c4c7;
+	color: #1d2327;
+	font-size: 12px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* 侧边栏：正在编辑的语言行 + 徽标（窄边栏里也要一眼看出是哪一行） */
+.posttrans-lang-row.is-editing {
+	padding-inline: 6px;
+	border-inline-start: 3px solid #2271b1;
+	border-radius: 2px;
+	background: #f0f6fc;
+}
+.posttrans-lang-badge {
+	margin-inline-start: 6px;
+	padding: 0 6px;
+	border-radius: 9px;
+	background: #2271b1;
+	color: #fff;
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 16px;
+	white-space: nowrap;
+}

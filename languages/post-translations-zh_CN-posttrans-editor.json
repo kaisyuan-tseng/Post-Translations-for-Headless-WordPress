@@ -11,8 +11,8 @@
     "plural-forms": "nplurals=1; plural=0;",
     "language": "Chinese (Simplified)"
    },
-   "Translations": [
-    "多语言译文"
+   "Language versions": [
+    "语言版本"
    ],
    "Title": [
     "标题"
@@ -23,17 +23,8 @@
    "Body": [
     "正文"
    ],
-   "The original (%s) is the title, excerpt, content and featured image in the editor above. Fill in one tab per language; any language left empty falls back to the original on the front end.": [
-    "原文（%s）就是页面顶部编辑器里的标题、摘要、正文与特色图像。下面按语言分标签页填译文；哪个语言留空，前台就回退显示原文。"
-   ],
    "Original language": [
     "原文语言"
-   ],
-   "%s (site default)": [
-    "%s（站点默认）"
-   ],
-   "The original keeps its content in the post fields; every other declared language becomes a translation.": [
-    "原文的内容就放在文章自身字段里，其余声明的语言都作为译文。"
    ],
    "Featured image": [
     "封面图"
@@ -53,6 +44,9 @@
    "Open the post editor": [
     "打开文章编辑器"
    ],
+   "Preview this version": [
+    "预览此版本"
+   ],
    "Choose the featured image for this translation": [
     "为这篇译文选择封面图"
    ],
@@ -62,20 +56,8 @@
    "Replace image": [
     "更换封面图"
    ],
-   "Original: ": [
-    "原文："
-   ],
-   "Change it in the Translations box below the editor — it is saved with the post.": [
-    "在编辑器下方的「多语言译文」面板里修改，随文章一起保存。"
-   ],
    "%s (original)": [
     "%s（原文）"
-   ],
-   "Translation exists": [
-    "已有译文"
-   ],
-   "The original content lives in the editor above — nothing to fill in here. Languages are declared through the %s filter.": [
-    "原文内容就是上面编辑器里的标题、摘要与正文，这里不用重复填。语言清单由 %s 过滤器声明。"
    ],
    "Edit translation": [
     "编辑译文"
@@ -111,7 +93,7 @@
     "保存%s译文"
    ],
    "Only this translation is written; the %s original stays untouched.": [
-    "只写这一语言的译文，%s原文不受影响。"
+    "只写入这一语言，%s 原文不受影响。"
    ],
    "%s character": [
     "%s 个字符"
@@ -120,19 +102,7 @@
     "%s 个字符"
    ],
    "Languages": [
-    "语言"
-   ],
-   "Edit the %s original": [
-    "编辑文章本体（%s）"
-   ],
-   "Add %s translation": [
-    "添加%s译文"
-   ],
-   "All translation statuses": [
-    "全部译文状态"
-   ],
-   "Missing %s translation": [
-    "缺%s译文"
+    "语言版本"
    ],
    "no languages have been declared yet, so no translation UI is shown. Declare them through the %s filter, for example:": [
     "还没有声明任何语言，因此后台不会出现译文入口。用 %s 过滤器声明即可，例如："
@@ -148,12 +118,6 @@
    ],
    "Add": [
     "添加"
-   ],
-   "Open the full-page editor to change title, excerpt and body together.": [
-    "在整篇编辑页里同时改标题、摘要与正文"
-   ],
-   "Full page": [
-    "整篇"
    ],
    "%s translation saved.": [
     "%s译文已保存"
@@ -191,8 +155,8 @@
    "Could not load translations.": [
     "读取失败"
    ],
-   "%1$d of %2$d translations filled in. Rebuild the site for changes to reach the front end.": [
-    "已完成 %1$d / %2$d 种译文。保存后需重新构建站点才会出现在前端。"
+   "%1$d of %2$d translations filled in.": [
+    "已完成 %1$d / %2$d 种译文。"
    ],
    "Reload": [
     "重新读取"
@@ -202,6 +166,75 @@
    ],
    "Language code of the post original (native fields).": [
     "文章原文的语言代码（原生字段）。"
+   ],
+   "Language": [
+    "语言"
+   ],
+   "Language...": [
+    "语言..."
+   ],
+   "Set as original": [
+    "设为原文"
+   ],
+   "Set the original language first, then add other languages.": [
+    "先设定原文版本，再添加其它语言。"
+   ],
+   "Delete the original language setting and return to the default (no language match, output as-is)?": [
+    "删除原文语言设置并恢复为默认（不匹配任何语言，直出）？"
+   ],
+   "Delete the other language versions first.": [
+    "请先删除其它语言版本。"
+   ],
+   "Language version": [
+    "语言版本"
+   ],
+   "Language version saved.": [
+    "语言版本已保存。"
+   ],
+   "Post: %s": [
+    "文章：%s"
+   ],
+   "The %s version has not been added to this post, so the original is shown instead.": [
+    "这篇文章还没有添加 %s 版本，当前显示的是原文。"
+   ],
+   "Back to original": [
+    "返回原文"
+   ],
+   "Editing": [
+    "编辑中"
+   ],
+   "Delete": [
+    "删除"
+   ],
+   "Delete the %s translation? Its content will be deleted.": [
+    "删除 %s 的译文？该语言的内容会一并删除。"
+   ],
+   "Done": [
+    "完成"
+   ],
+   "No language versions yet.": [
+    "还没有添加任何语言版本。"
+   ],
+   "Could not save. Please try again.": [
+    "保存失败，请重试。"
+   ],
+   "Invalid language.": [
+    "语言无效。"
+   ],
+   "Invalid action.": [
+    "操作无效。"
+   ],
+   "Click a language to edit that version.": [
+    "点击语言即可编辑该版本。"
+   ],
+   "No language versions have been added to this post yet. <a href=\"%s\">Add one from Quick Edit in the posts list.</a>": [
+    "这篇文章还没有添加语言版本。<a href=\"%s\">在文章列表的快速编辑里添加。</a>"
+   ],
+   "Original": [
+    "原文"
+   ],
+   "Switch the original language to %1$s? The current original (%2$s) will be saved as a translation, and the %1$s version will be moved into the post fields.": [
+    "将原文语言切换为%1$s？当前原文（%2$s）会保存为译文，%1$s版本的内容会写入文章字段。"
    ]
   }
  }

@@ -1,0 +1,11 @@
+# Files that are not part of the distributed plugin (wp dist-archive / CI)
+.git
+.gitignore
+.distignore
+.github
+tests
+scripts
+*.zip
+*.log
+AUDIT.md
+dist
