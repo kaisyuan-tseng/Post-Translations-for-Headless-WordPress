@@ -8,20 +8,35 @@
  */
 
 pt_test(
-	'内置默认清单：七种语言，母语名称与简称齐全',
+	'内置默认清单：十九种语言，名称带代码、简称齐全',
 	function () {
 		$defaults = posttrans_default_languages();
+		$names    = posttrans_default_language_names();
 
-		pt_same( array( 'en', 'zh-hans', 'zh-hant', 'ja', 'de', 'fr', 'es' ), array_keys( $defaults ), '默认语言与顺序' );
+		pt_same(
+			array( 'en', 'zh-hans', 'zh-hant', 'ja', 'ko', 'de', 'fr', 'es', 'pt', 'it', 'nl', 'ru', 'pl', 'tr', 'ar', 'th', 'vi', 'id', 'hi' ),
+			array_keys( $defaults ),
+			'默认语言与顺序'
+		);
 
 		foreach ( $defaults as $code => $conf ) {
 			pt_assert( '' !== $conf['label'], $code . ' 应有 label' );
 			pt_assert( '' !== $conf['short'], $code . ' 应有 short' );
+
+			/* 显示格式固定为「名称 (代码)」 */
+			pt_same( $names[ $code ] . ' (' . $code . ')', $conf['label'], $code . ' 的显示格式' );
 		}
 
-		pt_same( '简体中文', $defaults['zh-hans']['label'], '母语名称（不随后台语言变化）' );
 		pt_same( '简中', $defaults['zh-hans']['short'], '中文简称' );
-		pt_same( '日本語', $defaults['ja']['label'], '日文母语名称' );
+		pt_same( '繁中', $defaults['zh-hant']['short'], '繁中简称' );
+		pt_same( 'JA', $defaults['ja']['short'], '日文简称' );
+	}
+);
+
+pt_test(
+	'语言显示名：未收录的代码回落为「代码 (代码)」',
+	function () {
+		pt_same( 'xx-unknown (xx-unknown)', posttrans_language_label( 'xx-unknown' ), '未知语言' );
 	}
 );
 
@@ -132,7 +147,7 @@ pt_test(
 );
 
 pt_test(
-	'没有任何过滤器时（新装站点）：七种语言 + English 原文',
+	'没有任何过滤器时（新装站点）：十九种语言 + English 原文',
 	function () {
 		/*
 		 * 本站点自己的 mu-plugin 也挂了这两个过滤器，所以要模拟「干净新装」
@@ -150,9 +165,9 @@ pt_test(
 		$langs = posttrans_langs();
 		$base  = posttrans_base_language();
 
-		pt_same( array( 'en', 'zh-hans', 'zh-hant', 'ja', 'de', 'fr', 'es' ), array_keys( $langs ), '新装站点拿到的语言清单' );
+		pt_same( array_keys( posttrans_default_languages() ), array_keys( $langs ), '新装站点拿到的语言清单' );
 		pt_same( 'posttrans_zh_hans_', $langs['zh-hans']['meta_prefix'], '默认清单同样补齐 meta_prefix' );
 		pt_same( 'en', $base['code'], '新装中文站的原文语言仍是 en' );
-		pt_same( 'English', $base['label'], '原文语言标签' );
+		pt_same( posttrans_language_label( 'en' ), $base['label'], '原文语言标签与语言清单同一格式' );
 	}
 );

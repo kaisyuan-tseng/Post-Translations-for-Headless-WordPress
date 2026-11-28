@@ -104,7 +104,7 @@ pt_test(
 );
 
 pt_test(
-	'set_base：选回站点默认语言 → 删掉逐篇覆盖，不留同值 meta',
+	'set_base：选回站点默认语言 → 也落库（显式声明过原文）',
 	function () {
 		$post_id = pt_make_post();
 		update_post_meta( $post_id, 'posttrans_base_lang', 'pt-test' );
@@ -113,8 +113,24 @@ pt_test(
 		$result = pt_ajax_request( 'set_base', $post_id, 'en' );
 
 		pt_same( true, $result['json']['success'], '响应 success' );
-		pt_assert( ! metadata_exists( 'post', $post_id, 'posttrans_base_lang' ), '覆盖值被删除' );
-		pt_same( 'en', posttrans_effective_base( $post_id )['code'], '回落站点默认' );
+		pt_same( 'en', get_post_meta( $post_id, 'posttrans_base_lang', true ), '记录站点默认语言' );
+		pt_same( 'en', posttrans_effective_base( $post_id )['code'], '生效原文' );
+		pt_same( true, $result['json']['data']['base_set'], '响应里已声明原文' );
+	}
+);
+
+pt_test(
+	'set_base：新文章选站点默认语言 → 视为已声明，可以直接添加语言',
+	function () {
+		$post_id = pt_make_post( array( 'post_title' => 'EN seed' ) );
+
+		$result = pt_ajax_request( 'set_base', $post_id, 'en' );
+		pt_same( true, $result['json']['success'], '响应 success' );
+		pt_same( true, $result['json']['data']['base_set'], '不再停在「先选原文语言」' );
+
+		$added = pt_ajax_request( 'add', $post_id, 'pt-test' );
+		pt_same( true, $added['json']['success'], '随后可以添加语言' );
+		pt_same( 'EN seed', get_post_meta( $post_id, 'posttrans_pt_test_title', true ), '新语言以原文为起点' );
 	}
 );
 

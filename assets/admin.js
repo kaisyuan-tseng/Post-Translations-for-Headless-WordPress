@@ -44,7 +44,17 @@
     var url = size ? size.url : att.url;
 
     input.value = att.id || "";
-    preview.innerHTML = url ? '<img src="' + url + '" alt="" />' : '<div class="posttrans-featured__empty"></div>';
+    preview.textContent = "";
+    if (url) {
+      var img = document.createElement("img");
+      img.src = url;
+      img.alt = "";
+      preview.appendChild(img);
+    } else {
+      var empty = document.createElement("div");
+      empty.className = "posttrans-featured__empty";
+      preview.appendChild(empty);
+    }
     toggleLinks(box, !!att.id);
   }
 
@@ -75,7 +85,12 @@
     var input = box.querySelector('input[type="hidden"]');
     var preview = box.querySelector(".posttrans-featured__preview");
     if (input) input.value = "";
-    if (preview) preview.innerHTML = '<div class="posttrans-featured__empty"></div>';
+    if (preview) {
+      preview.textContent = "";
+      var empty = document.createElement("div");
+      empty.className = "posttrans-featured__empty";
+      preview.appendChild(empty);
+    }
     toggleLinks(box, false);
   });
 })();

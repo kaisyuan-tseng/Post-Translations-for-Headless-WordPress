@@ -30,7 +30,7 @@ function posttrans_panel_hint() {
 add_action(
 	'enqueue_block_editor_assets',
 	static function () {
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		$screen = get_current_screen();
 		if ( ! $screen || 'post' !== $screen->post_type ) {
 			return;
 		}
@@ -48,7 +48,6 @@ add_action(
 			$langs[] = array(
 				'code'  => $code,
 				'label' => $conf['label'],
-				'short' => $conf['short'],
 			);
 		}
 
@@ -107,19 +106,14 @@ add_action(
 					'quick'        => $quick,
 					'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
 					'langsNonce'   => wp_create_nonce( 'posttrans_quick_langs' ),
-					'base'         => $base['code'],
 					'root'         => esc_url_raw( rest_url( 'post-translations/v1/' ) ),
 					'panelHint'    => posttrans_panel_hint(),
-					'openLang'     => $open_lang,
 					'editLang'     => $open_lang,
 					'editLabel'    => '' !== $open_lang ? $langs_all[ $open_lang ]['label'] : '',
-					'editShort'    => '' !== $open_lang ? $langs_all[ $open_lang ]['short'] : '',
 					'missingLang'  => $miss_lang,
 					'missingLabel' => '' !== $miss_lang ? $langs_all[ $miss_lang ]['label'] : '',
-					'postId'       => $post_id,
 					'postTitle'    => $post_title,
 					'originalUrl'  => $post_id ? (string) get_edit_post_link( $post_id, 'raw' ) : '',
-					'editorBase'   => admin_url( 'admin.php?page=posttrans-editor' ),
 					'lockPanels'   => $lock_panels,
 				),
 				POSTTRANS_JSON_FLAGS

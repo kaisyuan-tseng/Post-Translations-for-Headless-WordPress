@@ -2,7 +2,7 @@
 
 面向需要**自己渲染译文**的调用方：Headless（Next.js / Nuxt / Astro / 自建 Node 服务）、自建 WordPress 主题、以及任何要按语言取内容的系统。
 
-- 插件版本：**2.2.x**
+- 插件版本：**2.3.x**
 - 环境：WordPress 6.0+、PHP 7.4+
 - 数据形态：一篇文章 = 一个 post，所有语言是同一篇上的 post meta
 - 代码与问题反馈：[github.com/kaisyuan-tseng/Post-Translations-for-Headless-WordPress](https://github.com/kaisyuan-tseng/Post-Translations-for-Headless-WordPress) ｜ 作者：[kaisyuan-tseng](https://github.com/kaisyuan-tseng)
@@ -34,7 +34,9 @@
 
 **关键点：原文不在 meta 里。** 一篇文章永远有一份"原生内容"，它是哪种语言由 `posttrans_base_lang` 或站点默认决定。其余声明语言都是译文。
 
-语言清单与站点默认原文都有内置默认值：清单是 `en / zh-hans / zh-hant / ja / de / fr / es`（只是后台可选语言的调色板，不是前端契约——多出来的语言不产生数据，前端按代码自己取）；默认原文固定 `en`，**不读 `get_locale()`**——站点语言是界面设置，跟正文用什么语言写是两件事。两者都可以用过滤器整体替换，见 [6.1](#61-过滤器)。
+**语言代码是数据键，不是 URL。** `zh-hans` 决定 meta 键名与 REST 下标，不决定前端地址长什么样 —— 前端地址栏用 `/zh-cn/`、`/chinese/` 还是 `/zh-hans/`，都由前端自己定。
+
+语言清单与站点默认原文都有内置默认值：清单是 19 种常见语言（`en / zh-hans / zh-hant / ja / ko / de / fr / es / pt / it / nl / ru / pl / tr / ar / th / vi / id / hi`，只是后台可选语言的调色板，不是前端契约——多出来的语言不产生数据，前端按代码自己取），显示成「当前后台语言的叫法 (代码)」，例如中文后台里是 `英语 (en)`；默认原文固定 `en`，**不读 `get_locale()`**——站点语言是界面设置，跟正文用什么语言写是两件事。两者都可以用过滤器整体替换，见 [6.1](#61-过滤器)。
 
 ### 1.2 meta 键名
 
@@ -53,7 +55,7 @@ zh-hans  →  posttrans_zh_hans_title
 ```php
 add_filter( 'posttrans_languages', function ( $langs ) {
 	$langs['zh-hans'] = array(
-		'label'       => '简体中文',
+		'label'       => '简体中文 (zh-hans)',
 		'short'       => '简中',
 		'meta_prefix' => 'lfx_zh_',   // 可选
 	);
@@ -98,16 +100,18 @@ GET /wp-json/post-translations/v1/languages
 
 ```json
 {
-  "base": { "code": "en", "label": "English", "short": "EN" },
+  "base": { "code": "en", "label": "English (en)", "short": "EN" },
   "languages": [
-    { "code": "en", "label": "English", "short": "EN" },
-    { "code": "zh-hans", "label": "简体中文", "short": "简中" },
-    { "code": "ja", "label": "日本語", "short": "JA" }
+    { "code": "en", "label": "English (en)", "short": "EN" },
+    { "code": "zh-hans", "label": "Chinese (Simplified) (zh-hans)", "short": "简中" },
+    { "code": "ja", "label": "Japanese (ja)", "short": "JA" }
   ]
 }
 ```
 
-前端的语言切换器、路由前缀、`hreflang` 都应该从这里取，不要在代码里再抄一份语言表。
+前端的语言切换器、`hreflang` 和取数用的语言代码都应该从这里取，不必在代码里再抄一份语言表。
+
+注意 `code` 是数据键，不是 URL 片段：这里返回 `zh-hans`，前端地址栏照样可以用 `/zh-cn/`、`/chinese/` 或 `/zh-hans/`。插件不规定也不读取你的 URL 结构（`?posttrans_lang=` 只是它自己的预览参数），路由前缀用什么、怎么映射，由前端或主题决定。
 
 ### 2.2 文章对象上的字段
 
@@ -184,7 +188,7 @@ curl -X POST "https://example.com/wp-json/post-translations/v1/posts/6250/transl
 https://example.com/choosing-a-gooseneck-tube/?posttrans_lang=zh-hans
 ```
 
-插件不规定你的 URL 长什么样。要用 `/zh-hans/<slug>/` 这种前缀，自己在主题里加一条 rewrite，把前缀映射成这个查询参数：
+插件不规定你的 URL 长什么样。要用 `/zh-cn/<slug>/` 这种前缀（URL 片段和插件里的语言代码不必同名），自己在主题里加一条 rewrite，把前缀映射成这个查询参数：
 
 ```php
 // functions.php
@@ -204,11 +208,22 @@ add_filter( 'query_vars', function ( $vars ) {
 /*
  * 插件读的是 $_GET['posttrans_lang']，rewrite 只会把值放进 $wp_query。
  * 在 parse_request 里桥接一次，前台渲染层才认得到。
+ *
+ * 地址片段与语言代码不必同名：URL 里是 zh-cn，插件里存的是 zh-hans。
+ * 在这里做一次映射即可（未列出的片段按原样传）。
  */
 add_action( 'parse_request', function ( $wp ) {
-	if ( ! empty( $wp->query_vars['posttrans_lang'] ) ) {
-		$_GET['posttrans_lang'] = sanitize_key( $wp->query_vars['posttrans_lang'] );
+	if ( empty( $wp->query_vars['posttrans_lang'] ) ) {
+		return;
 	}
+
+	$route = sanitize_key( $wp->query_vars['posttrans_lang'] );
+	$map   = array(
+		'zh-cn' => 'zh-hans',
+		'zh-tw' => 'zh-hant',
+	);
+
+	$_GET['posttrans_lang'] = isset( $map[ $route ] ) ? $map[ $route ] : $route;
 } );
 ```
 
@@ -292,8 +307,12 @@ async function getPost(slug, lang) {
 
 ```js
 // app/[lang]/[slug]/page.js（Next.js App Router 为例）
+// URL 片段与插件语言代码是两回事：地址里是 zh-cn，取数要用 zh-hans
+const ROUTE_TO_CODE = { en: 'en', 'zh-cn': 'zh-hans', 'zh-tw': 'zh-hant' };
+
 export default async function Page({ params }) {
-  const post = await getPost(params.slug, params.lang);
+  const code = ROUTE_TO_CODE[params.lang] ?? params.lang;
+  const post = await getPost(params.slug, code);
   if (!post) notFound();
 
   return (
@@ -308,8 +327,11 @@ export async function generateStaticParams() {
   const langs = await fetch(`${WP}/wp-json/post-translations/v1/languages`)
     .then((r) => r.json());
 
+  // 插件给的是数据代码，路径参数要换回你的 URL 片段
+  const CODE_TO_ROUTE = { 'zh-hans': 'zh-cn', 'zh-hant': 'zh-tw' };
+
   // 只生成"清单里 + 默认原文"的语言；具体某篇有没有该语言，取 posttrans_translations 判断
-  return langs.languages.map((item) => ({ lang: item.code }));
+  return langs.languages.map((item) => ({ lang: CODE_TO_ROUTE[item.code] ?? item.code }));
 }
 ```
 
@@ -318,13 +340,15 @@ export async function generateStaticParams() {
 构建时建议按「文章 × 语言」展开，只给**真的有内容**的语言出页面：
 
 ```js
+const CODE_TO_ROUTE = { 'zh-hans': 'zh-cn', 'zh-hant': 'zh-tw' };
 const posts = await fetch(`${WP}/wp-json/wp/v2/posts?per_page=100&_fields=id,slug,posttrans_translations`).then(r => r.json());
 
 const paths = [];
 for (const post of posts) {
-  const langs = Object.keys(post.posttrans_translations ?? {});
-  for (const lang of langs) {
-    paths.push({ lang, slug: post.slug });
+  const codes = Object.keys(post.posttrans_translations ?? {});
+  for (const code of codes) {
+    // code 是插件里的数据键；生成 URL 时换成你的路由片段
+    paths.push({ lang: CODE_TO_ROUTE[code] ?? code, slug: post.slug });
   }
 }
 ```
@@ -426,8 +450,8 @@ await fetch(`${WP}/wp-json/wp/v2/posts/${id}`, {
 
 | 过滤器 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `posttrans_languages` | array | 内置 7 种：`en, zh-hans, zh-hant, ja, de, fr, es` | 语言清单：`code => [label, short, meta_prefix?]`；只是后台调色板，返回自己的数组会整体替换 |
-| `posttrans_base_language` | array | `en / English / EN`（不读站点语言） | 站点默认原文语言 |
+| `posttrans_languages` | array | 内置 19 种：`en, zh-hans, zh-hant, ja, ko, de, fr, es, pt, it, nl, ru, pl, tr, ar, th, vi, id, hi` | 语言清单：`code => [label, short, meta_prefix?]`；只是后台调色板，返回自己的数组会整体替换 |
+| `posttrans_base_language` | array | `en`，标签是「名称 (代码)」（不读站点语言） | 站点默认原文语言 |
 | `posttrans_fields` | array | `title, excerpt, body` | 要翻译的字段 |
 | `posttrans_field_labels` | array | Title / Excerpt / Body | 后台字段标签 |
 | `posttrans_field_hints` | array | `[]` | 字段说明与字数区间：`[ 'text' => '', 'min' => 0, 'max' => 0 ]` |

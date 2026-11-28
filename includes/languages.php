@@ -10,54 +10,86 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * 语言代码 → 当前后台语言里的名称（不含代码）。
+ *
+ * 名称走 text domain，而不是写死母语名：中文后台里英语读作「英语」，
+ * 后台切成英文又自动变回 English。要支持更多后台语言，补一份翻译即可，
+ * 不必改代码。
+ *
+ * @return array<string, string>
+ */
+function posttrans_default_language_names() {
+	return array(
+		'en'      => __( 'English', 'post-translations' ),
+		'zh-hans' => __( 'Chinese (Simplified)', 'post-translations' ),
+		'zh-hant' => __( 'Chinese (Traditional)', 'post-translations' ),
+		'ja'      => __( 'Japanese', 'post-translations' ),
+		'ko'      => __( 'Korean', 'post-translations' ),
+		'de'      => __( 'German', 'post-translations' ),
+		'fr'      => __( 'French', 'post-translations' ),
+		'es'      => __( 'Spanish', 'post-translations' ),
+		'pt'      => __( 'Portuguese', 'post-translations' ),
+		'it'      => __( 'Italian', 'post-translations' ),
+		'nl'      => __( 'Dutch', 'post-translations' ),
+		'ru'      => __( 'Russian', 'post-translations' ),
+		'pl'      => __( 'Polish', 'post-translations' ),
+		'tr'      => __( 'Turkish', 'post-translations' ),
+		'ar'      => __( 'Arabic', 'post-translations' ),
+		'th'      => __( 'Thai', 'post-translations' ),
+		'vi'      => __( 'Vietnamese', 'post-translations' ),
+		'id'      => __( 'Indonesian', 'post-translations' ),
+		'hi'      => __( 'Hindi', 'post-translations' ),
+	);
+}
+
+/**
+ * 一个语言在后台里显示成什么：「当前后台语言的叫法 (语言代码)」。
+ *
+ * @param string $code 语言代码，如 en.
+ * @return string 例如中文后台里的「英语 (en)」.
+ */
+function posttrans_language_label( $code ) {
+	$names = posttrans_default_language_names();
+	$code  = (string) $code;
+	$name  = isset( $names[ $code ] ) ? $names[ $code ] : $code;
+
+	return sprintf( '%1$s (%2$s)', $name, $code );
+}
+
+/**
  * 内置默认语言清单：装完即可用，不必先写配置文件。
  *
  * 这份清单只是「后台可以添加哪些语言」的调色板，不是前端契约 —— 前端按语言
  * 代码自己挑，清单里多出来的语言不影响任何渲染，也不产生任何数据。站点要收窄
  * 或扩宽，用 posttrans_languages 过滤器返回自己的清单即可，默认值会被整体替换。
  *
- * 名称用各语言的母语写法，不随后台界面语言变化。
+ * 名称显示成「当前后台语言的叫法 (语言代码)」：中文后台里是「英语 (en)」，
+ * 英文后台里是「English (en)」。代码是数据键，不是 URL 片段。
  *
  * @return array<string, array{label:string, short:string}>
  */
 function posttrans_default_languages() {
-	return array(
-		'en'      => array(
-			'label' => 'English',
-			'short' => 'EN',
-		),
-		'zh-hans' => array(
-			'label' => '简体中文',
-			'short' => '简中',
-		),
-		'zh-hant' => array(
-			'label' => '繁體中文',
-			'short' => '繁中',
-		),
-		'ja'      => array(
-			'label' => '日本語',
-			'short' => 'JA',
-		),
-		'de'      => array(
-			'label' => 'Deutsch',
-			'short' => 'DE',
-		),
-		'fr'      => array(
-			'label' => 'Français',
-			'short' => 'FR',
-		),
-		'es'      => array(
-			'label' => 'Español',
-			'short' => 'ES',
-		),
+	$shorts = array(
+		'zh-hans' => '简中',
+		'zh-hant' => '繁中',
 	);
+
+	$langs = array();
+	foreach ( posttrans_default_language_names() as $code => $name ) {
+		$langs[ $code ] = array(
+			'label' => sprintf( '%1$s (%2$s)', $name, $code ),
+			'short' => isset( $shorts[ $code ] ) ? $shorts[ $code ] : strtoupper( $code ),
+		);
+	}
+
+	return $langs;
 }
 
 /**
  * 语言清单：默认取内置清单，站点通过 posttrans_languages 过滤器整体替换或增补。
  *
  * 每一项支持：
- *   label       后台显示名（如「简体中文」）
+ *   label       后台显示名（如「简体中文 (zh-hans)」）
  *   short       列表列里的简称（如「简中」）
  *   meta_prefix meta 键前缀，默认 posttrans_<code>_
  *
@@ -99,14 +131,14 @@ function posttrans_base_language() {
 		'posttrans_base_language',
 		array(
 			'code'  => 'en',
-			'label' => 'English',
+			'label' => posttrans_language_label( 'en' ),
 			'short' => 'EN',
 		)
 	);
 
 	return array(
 		'code'  => isset( $base['code'] ) ? (string) $base['code'] : 'en',
-		'label' => isset( $base['label'] ) ? (string) $base['label'] : 'English',
+		'label' => isset( $base['label'] ) ? (string) $base['label'] : posttrans_language_label( 'en' ),
 		'short' => isset( $base['short'] ) ? (string) $base['short'] : 'EN',
 	);
 }

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Post Translations for Headless WordPress 2.3.0\n"
+"Project-Id-Version: Post Translations for Headless WordPress 2.3.1\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -230,4 +230,61 @@ msgid "Original"
 msgstr ""
 
 msgid "Switch the original language to %1$s? The current original (%2$s) will be saved as a translation, and the %1$s version will be moved into the post fields."
+msgstr ""
+
+msgid "English"
+msgstr ""
+
+msgid "Chinese (Simplified)"
+msgstr ""
+
+msgid "Chinese (Traditional)"
+msgstr ""
+
+msgid "Japanese"
+msgstr ""
+
+msgid "Korean"
+msgstr ""
+
+msgid "German"
+msgstr ""
+
+msgid "French"
+msgstr ""
+
+msgid "Spanish"
+msgstr ""
+
+msgid "Portuguese"
+msgstr ""
+
+msgid "Italian"
+msgstr ""
+
+msgid "Dutch"
+msgstr ""
+
+msgid "Russian"
+msgstr ""
+
+msgid "Polish"
+msgstr ""
+
+msgid "Turkish"
+msgstr ""
+
+msgid "Arabic"
+msgstr ""
+
+msgid "Thai"
+msgstr ""
+
+msgid "Vietnamese"
+msgstr ""
+
+msgid "Indonesian"
+msgstr ""
+
+msgid "Hindi"
 msgstr ""

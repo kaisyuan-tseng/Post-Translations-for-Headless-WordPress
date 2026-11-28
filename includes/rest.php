@@ -57,8 +57,12 @@ add_action(
 		);
 
 		/*
-		 * 语言清单：前端的语言切换器、路由前缀、hreflang 都从这里取，
+		 * 语言清单：前端的语言切换器、hreflang 与取数用的语言代码都从这里取，
 		 * 不必把站点的 PHP 配置抄一份到前端。只读、公开。
+		 *
+		 * code 是数据键（读 posttrans_translations 用它），不是 URL 片段：
+		 * 前端地址栏用 /zh-cn/、插件里存的是 zh-hans 完全没问题，两者的映射
+		 * 由前端自己做。
 		 */
 		register_rest_route(
 			'post-translations/v1',

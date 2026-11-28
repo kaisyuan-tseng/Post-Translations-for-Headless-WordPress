@@ -4,7 +4,7 @@ Tags: translation, multilingual, i18n, meta, headless
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.0
+Stable tag: 2.3.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,13 +49,17 @@ What you get in the admin:
 
 == Works out of the box ==
 
-Activate it and the translation UI is there. The plugin offers `en`, `zh-hans`,
-`zh-hant`, `ja`, `de`, `fr` and `es`, labelled in their own language so the admin reads
-the same whatever the interface language is.
+Activate it and the translation UI is there. The plugin offers 19 languages
+(`en`, `zh-hans`, `zh-hant`, `ja`, `ko`, `de`, `fr`, `es`, `pt`, `it`, `nl`, `ru`,
+`pl`, `tr`, `ar`, `th`, `vi`, `id`, `hi`), each labelled as
+*name in the current admin language (code)* — for example `英语 (en)` under a
+Chinese admin and `English (en)` under an English one.
 
 That list is a palette for the editor, not a front-end contract. A language that nobody
 adds to a post produces no data and no output, and a headless front end simply asks for
-the codes it wants — extra entries cost nothing.
+the codes it wants — extra entries cost nothing. The codes are data keys, not URL
+segments: `zh-hans` in the data and `/zh-cn/`, `/chinese/` or anything else in your URLs
+are independent choices.
 
 The original language defaults to English and stays English whatever *Settings → General
 → Site Language* says: the site language decides which language the admin speaks, not
@@ -70,10 +74,10 @@ previous "declare everything yourself" behaviour, return your own list from
 == Filters ==
 
 * `posttrans_languages` — the language list: `code => [ label, short, meta_prefix? ]`.
-  Defaults to the seven languages above. It is a palette for the editor, not a
+  Defaults to the 19 languages above. It is a palette for the editor, not a
   front-end contract: extra entries produce no data and no output.
 * `posttrans_base_language` — which language is the original by default. Defaults to
-  `en / English / EN` and is not derived from the site language. The original can be any
+  `en` and is not derived from the site language. The original can be any
   language, including Chinese or Arabic; individual posts can override it through the
   `posttrans_base_lang` post meta.
 * `posttrans_fields` — fields to translate, default `title / excerpt / body`. Every
@@ -110,6 +114,11 @@ original. A language version is rendered on the front end only when the URL carr
 `?posttrans_lang=<code>` — which is what the admin's preview links use. Other posts on
 the page, menus and internal links keep rendering the original.
 
+`?posttrans_lang=` is the plugin's own preview switch, not a URL scheme you have to
+adopt. Language codes never dictate your public URLs: storing a version under
+`zh-hans` while serving it at `/zh-cn/` (or `/chinese/`) is fine, and the mapping
+belongs to your front end or to a rewrite in your theme.
+
 While a language version is open in the editor, every preview link (the admin bar, the
 classic editor's *Preview Changes*, the block editor's preview button) carries that
 language, and the front end then renders that version's title, excerpt, body and
@@ -129,9 +138,8 @@ sitemaps and page caches all need to know that one post answers on several URLs.
 
 1. Upload the zip through *Plugins → Add New → Upload Plugin*, then activate.
 2. Open *Posts*, use *Quick Edit* to add a language version, then click it to start translating.
-   The default list covers `en`, `zh-hans`, `zh-hant`, `ja`, `de`, `fr` and `es`; if your
-   site needs a different set, copy `examples/site-config.php` to `wp-content/mu-plugins/`
-   and edit the list there.
+   The default list covers 19 common languages; if your site needs a different set,
+   copy `examples/site-config.php` to `wp-content/mu-plugins/` and edit the list there.
 
 Front-end contract — data model, REST payloads, preview behaviour and headless
 patterns — is documented in `INTEGRATION.md` inside the plugin folder.

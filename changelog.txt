@@ -3,6 +3,19 @@
 Every release, newest first. readme.txt no longer carries a changelog, so this
 file is the only place the history lives.
 
+= 2.3.1 =
+* Fixed: choosing the site's default language as a post's original language now
+  sticks. The plugin used to delete the per-post value when it matched the site
+  default, so the panel dropped back to "choose the original language" and adding
+  translations stayed blocked.
+* The built-in language list now covers 19 languages (`en` through `hi`) and labels
+  each one as *name in the current admin language (code)* — `英语 (en)` under a
+  Chinese admin, `English (en)` under an English one. The default original language
+  label uses the same form.
+* Documented that language codes are data keys, not URL segments: the plugin may store
+  `zh-hans` while the front end serves `/zh-cn/` or `/chinese/`, and the mapping
+  belongs to the front end or the theme's rewrite.
+
 = 2.3.0 =
 * The plugin now works out of the box. It ships with a default language list
   (`en`, `zh-hans`, `zh-hant`, `ja`, `de`, `fr`, `es`) instead of starting empty, so a

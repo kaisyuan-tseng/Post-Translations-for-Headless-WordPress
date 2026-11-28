@@ -20,9 +20,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 /* ------------------------------------------------------------ Languages */
 
 /*
- * The callback receives the built-in list (en, zh-hans, zh-hant, ja, de, fr, es),
- * so "add a language" is just writing a new key, and "change a label" is writing
- * the same key again.
+ * The callback receives the built-in list (19 languages, en through hi), so
+ * "add a language" is just writing a new key, and "change a label" is writing
+ * the same key again. Built-in labels read "name (code)" in the current admin
+ * language, e.g. 英语 (en) under a Chinese admin.
  */
 add_filter(
 	'posttrans_languages',
@@ -34,9 +35,9 @@ add_filter(
 		 *   short       abbreviation used in the posts list column
 		 *   meta_prefix prefix of the post meta keys (defaults to posttrans_<code>_)
 		 */
-		$langs['ko'] = array(
-			'label' => '한국어',
-			'short' => 'KO',
+		$langs['uk'] = array(
+			'label' => 'Українська',
+			'short' => 'UK',
 		);
 
 		/* Rewrite an entry that the default list already carries. */
@@ -56,7 +57,7 @@ add_filter(
  * add_filter( 'posttrans_languages', static function () {
  *     return array(
  *         'en'      => array( 'label' => 'English', 'short' => 'EN' ),
- *         'zh-hans' => array( 'label' => '简体中文', 'short' => '简中' ),
+ *         'zh-hans' => array( 'label' => '简体中文 (zh-hans)', 'short' => '简中' ),
  *     );
  * } );
  */
@@ -64,17 +65,18 @@ add_filter(
 /* --------------------------------------------------- Original language */
 
 /*
- * The default original is the literal en / English / EN. It is not derived from the
- * site language, because that setting says which language the admin speaks, not which
- * language the content is written in. Declare a different one here when the site writes
- * in something else — Chinese content run from a Chinese admin is the obvious case.
+ * The default original is the literal en, labelled in the same "name (code)" form
+ * as the list. It is not derived from the site language, because that setting says
+ * which language the admin speaks, not which language the content is written in.
+ * Declare a different one here when the site writes in something else — Chinese
+ * content run from a Chinese admin is the obvious case.
  */
 add_filter(
 	'posttrans_base_language',
 	static function () {
 		return array(
 			'code'  => 'en',
-			'label' => 'English',
+			'label' => 'English (en)',
 			'short' => 'EN',
 		);
 	}

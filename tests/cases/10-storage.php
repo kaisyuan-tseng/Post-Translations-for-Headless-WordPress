@@ -137,7 +137,7 @@ pt_test(
 		pt_same( array( 'en' ), array_keys( posttrans_post_langs( $post_id ) ), '旧原文成为唯一译文' );
 
 		pt_same( true, posttrans_switch_base( $post_id, 'en' ), '切回默认原文应成功' );
-		pt_assert( ! metadata_exists( 'post', $post_id, 'posttrans_base_lang' ), '切回默认语言后删除逐篇覆盖' );
+		pt_same( 'en', get_post_meta( $post_id, 'posttrans_base_lang', true ), '切回默认语言也记录显式选择' );
 		pt_same( 'EN title', get_post( $post_id )->post_title, '切回后标题还原' );
 	}
 );

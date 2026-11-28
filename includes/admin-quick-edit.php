@@ -154,13 +154,11 @@ function posttrans_switch_base( $post_id, $new_base ) {
 	delete_post_meta( $post_id, $new_prefix . 'featured_image' );
 	delete_post_meta( $post_id, $new_prefix . 'enabled' );
 
-	/* 4. 记录新的原文语言（等于站点默认时直接删掉逐篇覆盖值）。 */
-	$site = posttrans_base_language();
-	if ( $new_base === $site['code'] ) {
-		delete_post_meta( $post_id, 'posttrans_base_lang' );
-	} else {
-		update_post_meta( $post_id, 'posttrans_base_lang', $new_base );
-	}
+	/*
+	 * 4. 记录新的原文语言。显式切换过就落库，选的是站点默认语言也不例外 ——
+	 * 这条 meta 同时是「这篇已声明过原文」的凭据，删掉会让界面退回未设置状态。
+	 */
+	update_post_meta( $post_id, 'posttrans_base_lang', $new_base );
 
 	return true;
 }
@@ -211,10 +209,12 @@ function posttrans_ajax_quick_langs() {
 			if ( is_wp_error( $switched ) ) {
 				wp_send_json_error( array( 'message' => $switched->get_error_message() ), 500 );
 			}
-		} elseif ( posttrans_base_language()['code'] === $lang ) {
-			/* 选回站点默认语言：删掉逐篇覆盖值，别留一条与默认值相同的 meta */
-			delete_post_meta( $post_id, 'posttrans_base_lang' );
 		} else {
+			/*
+			 * 记下这篇的原文语言。选的就是站点默认语言时也要落库：这条 meta 是
+			 * 「这篇已声明过原文」的唯一凭据，删掉会让界面退回「先选原文语言」，
+			 * 选默认语言看起来就像什么也没发生。
+			 */
 			update_post_meta( $post_id, 'posttrans_base_lang', $lang );
 		}
 
@@ -284,7 +284,7 @@ add_action(
 			posttrans_asset_ver( 'assets/admin.css' )
 		);
 
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		$screen = get_current_screen();
 		if ( ! $screen || 'post' !== $screen->post_type || ! posttrans_langs() ) {
 			return;
 		}
@@ -315,7 +315,6 @@ add_action(
 					'i18n'    => array(
 						'placeholder'       => __( 'Language...', 'post-translations' ),
 						'originalLanguage'  => __( 'Original language', 'post-translations' ),
-						'add'               => __( 'Add', 'post-translations' ),
 						'needBase'          => __( 'Set the original language first, then add other languages.', 'post-translations' ),
 						'cancel'            => __( 'Cancel', 'post-translations' ),
 						'edit'              => __( 'Edit', 'post-translations' ),
@@ -346,7 +345,7 @@ add_action(
 add_action(
 	'admin_footer-edit.php',
 	static function () {
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		$screen = get_current_screen();
 		if ( ! $screen || 'post' !== $screen->post_type || ! posttrans_langs() ) {
 			return;
 		}

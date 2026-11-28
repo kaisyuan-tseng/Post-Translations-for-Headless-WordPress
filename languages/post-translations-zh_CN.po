@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Post Translations for Headless WordPress 2.3.0\n"
+"Project-Id-Version: Post Translations for Headless WordPress 2.3.1\n"
 "Report-Msgid-Bugs-To: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -237,3 +237,61 @@ msgstr "原文"
 
 msgid "Switch the original language to %1$s? The current original (%2$s) will be saved as a translation, and the %1$s version will be moved into the post fields."
 msgstr "将原文语言切换为%1$s？当前原文（%2$s）会保存为译文，%1$s版本的内容会写入文章字段。"
+
+# 语言名称：后台语言选项显示为「当前后台语言的叫法 (语言代码)」。
+msgid "English"
+msgstr "英语"
+
+msgid "Chinese (Simplified)"
+msgstr "简体中文"
+
+msgid "Chinese (Traditional)"
+msgstr "繁体中文"
+
+msgid "Japanese"
+msgstr "日语"
+
+msgid "Korean"
+msgstr "韩语"
+
+msgid "German"
+msgstr "德语"
+
+msgid "French"
+msgstr "法语"
+
+msgid "Spanish"
+msgstr "西班牙语"
+
+msgid "Portuguese"
+msgstr "葡萄牙语"
+
+msgid "Italian"
+msgstr "意大利语"
+
+msgid "Dutch"
+msgstr "荷兰语"
+
+msgid "Russian"
+msgstr "俄语"
+
+msgid "Polish"
+msgstr "波兰语"
+
+msgid "Turkish"
+msgstr "土耳其语"
+
+msgid "Arabic"
+msgstr "阿拉伯语"
+
+msgid "Thai"
+msgstr "泰语"
+
+msgid "Vietnamese"
+msgstr "越南语"
+
+msgid "Indonesian"
+msgstr "印尼语"
+
+msgid "Hindi"
+msgstr "印地语"
