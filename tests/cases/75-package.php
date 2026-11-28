@@ -62,7 +62,7 @@ pt_test(
 			pt_assert( 0 === strpos( $entry, 'post-translations/' ), '顶层目录只能是 post-translations/：' . $entry );
 		}
 
-		foreach ( array( 'post-translations.php', 'readme.txt', 'uninstall.php', 'INTEGRATION.md', 'includes/languages.php', 'includes/frontend.php', 'includes/uninstall-keys.php' ) as $required ) {
+		foreach ( array( 'post-translations.php', 'readme.txt', 'changelog.txt', 'uninstall.php', 'INTEGRATION.md', 'includes/languages.php', 'includes/frontend.php', 'includes/uninstall-keys.php' ) as $required ) {
 			pt_assert( in_array( 'post-translations/' . $required, $entries, true ), '压缩包缺少：' . $required );
 		}
 

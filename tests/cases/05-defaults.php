@@ -14,6 +14,12 @@ pt_test(
 
 		pt_same( array( 'en', 'zh-hans', 'zh-hant', 'ja', 'de', 'fr', 'es' ), array_keys( $defaults ), '默认语言与顺序' );
 
+		/* 默认清单只是名称表的子集；两者不同步会静默丢语言（实现里有 isset 兜底）。 */
+		$names = posttrans_language_names();
+		foreach ( posttrans_default_language_codes() as $code ) {
+			pt_assert( isset( $names[ $code ] ), '名称表缺少默认语言：' . $code );
+		}
+
 		foreach ( $defaults as $code => $conf ) {
 			pt_assert( '' !== $conf['label'], $code . ' 应有 label' );
 			pt_assert( '' !== $conf['short'], $code . ' 应有 short' );

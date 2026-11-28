@@ -10,35 +10,35 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * 语言名称表：代码 → [母语名称, 简称]。
+ * 已知语言的名称表：代码 → [label, short]，与语言清单同构。
  *
  * 只回答「这个代码叫什么」，不决定站点发布哪些语言。用母语名称而不是
  * 「当前后台语言里的叫法」，是为了让同一份默认清单在任何后台语言下
  * 显示一致；站点要本地化的名字，自己用 posttrans_languages 覆盖。
  *
- * @return array<string, array{0:string, 1:string}>
+ * @return array<string, array{label:string, short:string}>
  */
 function posttrans_language_names() {
 	return array(
-		'en'      => array( 'English', 'EN' ),
-		'zh-hans' => array( '简体中文', '简中' ),
-		'zh-hant' => array( '繁體中文', '繁中' ),
-		'ja'      => array( '日本語', 'JA' ),
-		'ko'      => array( '한국어', 'KO' ),
-		'de'      => array( 'Deutsch', 'DE' ),
-		'fr'      => array( 'Français', 'FR' ),
-		'es'      => array( 'Español', 'ES' ),
-		'pt'      => array( 'Português', 'PT' ),
-		'it'      => array( 'Italiano', 'IT' ),
-		'nl'      => array( 'Nederlands', 'NL' ),
-		'ru'      => array( 'Русский', 'RU' ),
-		'pl'      => array( 'Polski', 'PL' ),
-		'tr'      => array( 'Türkçe', 'TR' ),
-		'ar'      => array( 'العربية', 'AR' ),
-		'th'      => array( 'ไทย', 'TH' ),
-		'vi'      => array( 'Tiếng Việt', 'VI' ),
-		'id'      => array( 'Bahasa Indonesia', 'ID' ),
-		'hi'      => array( 'हिन्दी', 'HI' ),
+		'en'      => array( 'label' => 'English', 'short' => 'EN' ),
+		'zh-hans' => array( 'label' => '简体中文', 'short' => '简中' ),
+		'zh-hant' => array( 'label' => '繁體中文', 'short' => '繁中' ),
+		'ja'      => array( 'label' => '日本語', 'short' => 'JA' ),
+		'ko'      => array( 'label' => '한국어', 'short' => 'KO' ),
+		'de'      => array( 'label' => 'Deutsch', 'short' => 'DE' ),
+		'fr'      => array( 'label' => 'Français', 'short' => 'FR' ),
+		'es'      => array( 'label' => 'Español', 'short' => 'ES' ),
+		'pt'      => array( 'label' => 'Português', 'short' => 'PT' ),
+		'it'      => array( 'label' => 'Italiano', 'short' => 'IT' ),
+		'nl'      => array( 'label' => 'Nederlands', 'short' => 'NL' ),
+		'ru'      => array( 'label' => 'Русский', 'short' => 'RU' ),
+		'pl'      => array( 'label' => 'Polski', 'short' => 'PL' ),
+		'tr'      => array( 'label' => 'Türkçe', 'short' => 'TR' ),
+		'ar'      => array( 'label' => 'العربية', 'short' => 'AR' ),
+		'th'      => array( 'label' => 'ไทย', 'short' => 'TH' ),
+		'vi'      => array( 'label' => 'Tiếng Việt', 'short' => 'VI' ),
+		'id'      => array( 'label' => 'Bahasa Indonesia', 'short' => 'ID' ),
+		'hi'      => array( 'label' => 'हिन्दी', 'short' => 'HI' ),
 	);
 }
 
@@ -64,10 +64,10 @@ function posttrans_default_languages() {
 	$out   = array();
 
 	foreach ( posttrans_default_language_codes() as $code ) {
-		$out[ $code ] = array(
-			'label' => $names[ $code ][0],
-			'short' => $names[ $code ][1],
-		);
+		/* 名称表与默认清单必须对得上；对不上就跳过，别让后台报 undefined index。 */
+		if ( isset( $names[ $code ] ) ) {
+			$out[ $code ] = $names[ $code ];
+		}
 	}
 
 	return $out;
@@ -115,8 +115,8 @@ function posttrans_default_base_language() {
 
 	return array(
 		'code'  => $code,
-		'label' => $names[ $code ][0],
-		'short' => $names[ $code ][1],
+		'label' => $names[ $code ]['label'],
+		'short' => $names[ $code ]['short'],
 	);
 }
 

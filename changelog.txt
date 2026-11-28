@@ -1,0 +1,255 @@
+=== Post Translations for Headless WordPress — release archive ===
+
+Every release before 2.2.1, newest first. The readme.txt changelog keeps only the
+current version and the one before it, so the file stays small enough for the
+plugin directory to parse; this file is the rest of the history.
+
+= 2.2.0 =
+* Previewing a language version now shows that version. While one is open, the
+  admin-bar "View" / "Preview" link, the classic editor's "Preview Changes" button
+  and the block editor's preview button all carry `?posttrans_lang=<code>`, and the
+  front end renders that version's title, excerpt, body and featured image.
+* The full-page language editor gains a "Preview this version" action next to
+  "Edit original".
+* Front-end rendering of a language version is limited to users who can edit the
+  post. Serve language versions to every visitor — localized URLs, SEO — with the
+  new `posttrans_frontend_lang_visible` filter.
+* The block-editor panel no longer claims a site rebuild is required after saving.
+  Whether the front end needs a rebuild, a cache purge or nothing is a property of
+  the front end, not of the plugin: the panel now only reports progress, and static
+  sites can restore the note through `posttrans_panel_hint`.
+* The panel refreshes itself after a manual save, so the language dots and the
+  "N of M" count no longer go stale; "Reload" is now only the retry for a failed
+  read.
+* Cleanup: the full-page editor no longer loads the old meta-box script. Tab
+  switching, counters and the TinyMCE submit sync it used to handle were replaced
+  long ago (tabs are real links now; counters and sync live in editor-page.js), so
+  only the featured-image picker remains.
+* Cleanup: the quick-edit endpoint no longer accepts the redundant `base`
+  operation — `set_base` already handles both cases.
+* Cleanup: 15 stale translation strings left over from the removed meta box are
+  gone; the PO, POT, MO and the two script catalogues now match the source exactly.
+* Added a self-contained test suite under `tests/` (`php tests/run.php` for the
+  integration tests, `tests/browser-smoke.js` for the two admin screens).
+* Structure: the plugin is now split into `includes/` modules (languages, storage,
+  REST, editor mode, front end, three admin screens) behind a thin bootstrap. The
+  plugin header stays in `post-translations.php` at the root, so activation and
+  updates are unchanged.
+* Uninstall now also removes translation keys that use a custom `meta_prefix`,
+  cleans every site on multisite, and deletes 1.x `pt_*` keys by exact name instead
+  of matching a two-letter prefix.
+* New read-only endpoint `GET /wp-json/post-translations/v1/languages` — the
+  language list, labels and site default, so front ends stop copying the PHP config.
+* New actions `posttrans_translations_saved` and `posttrans_languages_changed` for
+  cache invalidation and static-site rebuilds.
+* `INTEGRATION.md` documents the data model, the REST surface, front-end rendering
+  and the headless patterns.
+* `scripts/build-zip.php` builds a correctly nested installable zip
+  (`dist/post-translations-<version>.zip`).
+
+= 2.1.43 =
+* A language version can no longer change the post itself. While one is open,
+  status, visibility, publish date, slug, author, template, discussion, sticky,
+  trash, categories and tags are hidden from the sidebar, and the server
+  restores every one of them from the original — even if a request sends them.
+* The editor always offers a plain Save while a language version is open, so a
+  draft original no longer shows a Publish button that would do nothing.
+* Saving a language version now reports "Language version saved." instead of
+  "Post updated.", without the "View post" link next to it.
+
+= 2.1.42 =
+* The language-version bar no longer prints the "only this version is written"
+  sentence — the tag, the language and the post title carry the message.
+* Removed the "missing translation" filter from the posts list.
+
+= 2.1.41 =
+* Asset URLs now carry the file modification time on local environments, so
+  edited scripts and styles are no longer served from the browser cache while
+  the plugin version stays the same.
+
+= 2.1.40 =
+* Block editor: editing a language version is now marked by a persistent bar
+  above the canvas — language tag, language name, the post it belongs to, a note
+  that only this version is written, and a link back to the original. The sidebar
+  row of the language being edited is highlighted with an "Editing" badge.
+* Adding a language version now starts from a copy of the original's title,
+  excerpt and body, so translating begins on the source text instead of an empty
+  screen. Existing content is never overwritten.
+* Quick Edit: the language select and its two buttons now share one centre line.
+* Block editor: the address bar keeps `posttrans_lang`, so reloading the page or
+  copying the URL no longer drops you back into the original by accident.
+* Block editor: a language that was never added to the post no longer claims to
+  be editable — the editor says so and keeps showing the original.
+* Block editor: the original post's autosave notice no longer appears while
+  editing a translation; restoring it would have written the original content
+  into the translation.
+* Fixed: the bundled zh_CN catalogue had an invalid MO header, so pomo-based
+  loaders rejected the whole file (WordPress 6.0–6.4).
+
+= 2.1.12 =
+* Block editor: the original-language popover now mirrors the post author
+  popover: native inspector header, SVG close button and inline select.
+
+= 2.1.11 =
+* Block editor: the original-language popover applies the selected language
+  immediately and has a native close (x) button instead of a confirmation
+  button.
+
+= 2.1.10 =
+* Block editor: anchor the original-language popover to the sidebar edge so it
+  opens fully to the left instead of overlapping the sidebar.
+
+= 2.1.9 =
+* Block editor: the original-language popover now uses the native
+  components-dropdown__content padding instead of a custom inner padding.
+
+= 2.1.8 =
+* Block editor: the original-language popover now opens to the left of the
+  sidebar, matching the post summary panel.
+
+= 2.1.7 =
+* Block editor: the original-language row now uses the same label + blue link
+  value layout as the post summary panel.
+
+= 2.1.6 =
+* Block editor: the original language in the sidebar is now a clickable value.
+  It opens a popover with a WordPress-native language selector; choosing a new
+  original runs the same content swap as Quick Edit.
+
+= 2.1.5 =
+* Quick Edit: the original language is now listed as a version and can be
+  selected as the original. Switching moves the chosen translation into the
+  post fields and saves the previous original as a translation.
+* Quick Edit and the block-editor sidebar now use WordPress-style square
+  selection controls for removal. The sidebar no longer prints translation
+  titles, and its edit control is a borderless pencil icon.
+
+= 2.1.4 =
+* Block editor: the sidebar panel is now titled "Language versions" and its
+  add/remove controls follow the same logic as Quick Edit. Each language name
+  opens the full-page editor, and the in-place editor is an icon button.
+
+= 2.1.3 =
+* Removed the classic-editor Translations meta box; translations are edited in
+  the block-editor sidebar or the full-page editor opened from Quick Edit.
+* Fixed block-editor and full-page-editor script translations by emitting the
+  handle-specific .json catalogues WordPress expects.
+
+= 2.1.2 =
+* Quick Edit: the language selector starts with a "Language..." placeholder and
+  the Add button stays disabled until a real language is selected.
+
+= 2.1.1 =
+* Quick Edit: removal is now a two-step mode. Click Remove, pick one language,
+  then Confirm removal; this also works for versions that already contain
+  content, which is deleted together with the version.
+* Quick Edit: the Add / Remove buttons now match the height of the language
+  select.
+
+= 2.1.0 =
+* Language versions are now added per post: Quick Edit in the posts list has a
+  Languages section where any declared language can be added (or removed while
+  it is still empty). Added languages appear as entries that open the full-page
+  editor for that language.
+* Removed the "Languages" column from the posts list. The post editor (classic
+  tabs and the block-editor sidebar) only shows languages added to that post;
+  languages that already hold translation content remain visible without being
+  re-added.
+
+= 2.0.0 =
+* Breaking: all global symbols now use the `posttrans_` prefix (was the 2-letter
+  `pt_`) — functions, filters, post-meta keys, REST field names, nonce actions,
+  menu slug and admin CSS classes. This satisfies the WordPress.org prefix rule.
+* Breaking: REST fields renamed to `posttrans_translations` and
+  `posttrans_base_language`; the old `pt_*` fields are removed, not aliased.
+  Headless front ends must be updated to the new field names.
+* Breaking: no data migration is performed. Existing `pt_*` translation meta is
+  left in the database but is no longer read; start fresh or migrate manually.
+* Filters renamed accordingly: `posttrans_languages`, `posttrans_base_language`,
+  `posttrans_fields`, `posttrans_field_labels`, `posttrans_field_hints`,
+  `posttrans_rest_field`. Update your mu-plugin site config in the same deploy.
+* Fixed: the classic-editor language tabs did not switch (JS selector mismatch).
+* Fixed: block-editor and full-page-editor strings are now translated via
+  `wp.i18n` JSON catalogues (`wp_set_script_translations`).
+* Admin inline `<script>`/`<style>` blocks moved to `assets/editor-page.js` and
+  `assets/admin.css`; inline JSON now uses XSS-safe encoding flags.
+* Added `uninstall.php` and a bundled `LICENSE.txt` (GPL-2.0-or-later).
+
+= 1.6.5 =
+* Removed the "Front-end URL" preview line and the `pt_preview_url` /
+  `pt_preview_base` filters: the URL was assembled from site-config rules rather
+  than a real permalink, and a stale guess invites mistakes. Sites that want it
+  can reintroduce it as a filter of their own.
+
+= 1.6.4 =
+* The body editor gets its own postbox header in the full-page editor (all
+  sections now read the same way), with the editor kept on the native
+  classic-editor layout inside.
+* Every text field now shows a live character counter: full-page editor (title,
+  excerpt, body and custom fields, including TinyMCE content), the classic
+  meta box and the block-editor modal.
+
+= 1.6.3 =
+* The full-page editor: the title field gets its own postbox header, and the body
+  editor is rendered unboxed like the native classic editor instead of inside a
+  card.
+* The featured image preview falls back to the original's featured image when the
+  translation has none (meta box, full-page editor and block-editor modal); the
+  stored value stays empty until a cover is picked for that translation.
+
+= 1.6.2 =
+* The featured image picker now sits above the body field everywhere (meta box,
+  full-page editor, block-editor modal).
+* The full-page editor rebuilt on native wp-admin structures: core `#titlediv`
+  title with the original placeholder behaviour, excerpt / featured image / body
+  as regular postboxes, `nav-tab` language switcher — spacing and typography
+  follow core (`#title` 1.7em, `#excerpt` 4em, postbox `inside` paddings).
+
+= 1.6.1 =
+* The "Languages" column now shows one line per language in a `dot + language`
+  format (green dot = translated, grey ring = missing, original in bold), matching
+  the status-column look used elsewhere in the admin.
+
+= 1.6.0 =
+* Per-post original language: an "Original language" selector in the meta box lets
+  any post override the site default (`posttrans_base_lang` meta, exposed over REST as the
+  read-only `posttrans_base_language` field). A post written in Chinese can simply declare
+  Chinese as its original; translation UI, list column, full-page editor, missing
+  filter and REST writes all follow the effective original.
+* Per-language featured images: each translation can pick its own cover through the
+  native media library (meta box, full-page editor and block-editor modal), stored
+  as an attachment ID and exposed via `featured_image` / `featured_image_url`.
+* Admin surfaces now lean on native WordPress components: `nav-tab` tabs in the
+  meta box, plain links with a `dashicons-yes` marker in the posts list column,
+  `wp.media` for cover picking.
+* POT template and the Simplified Chinese translation refreshed for the new strings.
+
+= 1.5.0 =
+* Every user-facing string is now translatable (`post-translations` text domain),
+  with a POT template and a bundled Simplified Chinese translation.
+* Admin CSS switched to logical properties so the UI mirrors under RTL locales.
+* Plugin header, readme and inline documentation translated to English.
+
+= 1.4.2 =
+* Fixed: the classic-editor script hard-coded `en` as the original language, so the
+  visual editor never initialised when the original was another language.
+
+= 1.4.1 =
+* Fixed: the "missing translation" filter could push an empty string into
+  `meta_query` when merging with an existing one.
+* Asset version numbers now follow a single `POSTTRANS_VERSION` constant.
+
+= 1.4.0 =
+* Generic rewrite: languages, fields, REST field name and front-end URL are all
+  injected through filters; the plugin carries no site assumptions.
+* Added the per-language full-page editor.
+* The posts list column now lists one entry per language.
+
+= 1.3.0 =
+* Added the per-language editor screen with character counters.
+
+= 1.2.0 =
+* Added the language column to the posts list.
+
+= 1.0.0 =
+* First release: per-post translation meta plus a REST field.
