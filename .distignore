@@ -5,6 +5,7 @@
 .github
 tests
 scripts
+phpcs.xml.dist
 *.zip
 *.log
 AUDIT.md

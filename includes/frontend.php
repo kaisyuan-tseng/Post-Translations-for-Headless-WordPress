@@ -18,8 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * 唤出，草稿态的语言版本就等于公开了；要让语言版本对访客可见（本地化
  * URL、SEO），用 posttrans_frontend_lang_visible 放行，而不是拆掉这道闸。
  *
- * @param int $post_id 文章 ID。
- * @return string 语言代码；不该渲染译文时为空串。
+ * @param int $post_id 文章 ID.
+ * @return string 语言代码；不该渲染译文时为空串.
  */
 function posttrans_frontend_lang( $post_id ) {
 	$post_id = (int) $post_id;
@@ -55,9 +55,9 @@ function posttrans_frontend_lang( $post_id ) {
  * 未发布的文章走 get_preview_post_link()（带 preview=true 与预览令牌），
  * 其余用固定链接；两种情况都把语言带在地址里。
  *
- * @param int    $post_id 文章 ID。
- * @param string $lang    语言代码。
- * @return string 地址；文章不存在或语言为空时为空串。
+ * @param int    $post_id 文章 ID.
+ * @param string $lang    语言代码.
+ * @return string 地址；文章不存在或语言为空时为空串.
  */
 function posttrans_frontend_url( $post_id, $lang ) {
 	$post = get_post( (int) $post_id );
@@ -99,7 +99,7 @@ add_filter(
 );
 
 /**
- * admin bar：已发布文章的「查看」节点由核心用 get_permalink() 生成，不经过
+ * Admin bar：已发布文章的「查看」节点由核心用 get_permalink() 生成，不经过
  * preview_post_link；在核心挂完（优先级 80）之后补上语言。
  *
  * 核心只在原文是 draft 时给出 preview 节点，其余状态给的是 view 节点 ——
@@ -148,7 +148,7 @@ add_action(
 /**
  * 预览请求不做规范化跳转。
  *
- * redirect_canonical 会把 ?p=ID&preview=true&posttrans_lang=xx 跳到固定链接，
+ * 因为 redirect_canonical 会把 ?p=ID&preview=true&posttrans_lang=xx 跳到固定链接，
  * 顺手把 preview=true 洗掉（实测如此）。语言参数能活下来，预览令牌活不下来。
  */
 add_filter(

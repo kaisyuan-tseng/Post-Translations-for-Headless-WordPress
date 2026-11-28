@@ -82,6 +82,7 @@ add_action(
 		 * 只把语言名交给前端提示一句，避免界面谎称在编辑译文。
 		 */
 		$langs_all = posttrans_langs();
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only: picks the notice wording; saving verifies its own nonce.
 		$requested = isset( $_GET['posttrans_lang'] ) ? sanitize_key( wp_unslash( $_GET['posttrans_lang'] ) ) : '';
 		$open_lang = $post_id ? posttrans_editing_lang( $post_id ) : '';
 		/* 地址里点的是原文语言时不算「缺译文」：那本来就是普通编辑 */
@@ -102,24 +103,24 @@ add_action(
 			'posttrans-editor',
 			'window.posttransEditor = ' . wp_json_encode(
 				array(
-					'langs'          => $langs,
-					'quick'          => $quick,
-					'ajaxUrl'        => admin_url( 'admin-ajax.php' ),
-					'langsNonce'     => wp_create_nonce( 'posttrans_quick_langs' ),
-					'base'           => $base['code'],
-					'root'           => esc_url_raw( rest_url( 'post-translations/v1/' ) ),
-					'panelHint'      => posttrans_panel_hint(),
-					'openLang'       => $open_lang,
-					'editLang'       => $open_lang,
-					'editLabel'      => '' !== $open_lang ? $langs_all[ $open_lang ]['label'] : '',
-					'editShort'      => '' !== $open_lang ? $langs_all[ $open_lang ]['short'] : '',
-					'missingLang'    => $miss_lang,
-					'missingLabel'   => '' !== $miss_lang ? $langs_all[ $miss_lang ]['label'] : '',
-					'postId'         => $post_id,
-					'postTitle'      => $post_title,
-					'originalUrl'    => $post_id ? (string) get_edit_post_link( $post_id, 'raw' ) : '',
-					'editorBase'     => admin_url( 'admin.php?page=posttrans-editor' ),
-					'lockPanels'     => $lock_panels,
+					'langs'        => $langs,
+					'quick'        => $quick,
+					'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
+					'langsNonce'   => wp_create_nonce( 'posttrans_quick_langs' ),
+					'base'         => $base['code'],
+					'root'         => esc_url_raw( rest_url( 'post-translations/v1/' ) ),
+					'panelHint'    => posttrans_panel_hint(),
+					'openLang'     => $open_lang,
+					'editLang'     => $open_lang,
+					'editLabel'    => '' !== $open_lang ? $langs_all[ $open_lang ]['label'] : '',
+					'editShort'    => '' !== $open_lang ? $langs_all[ $open_lang ]['short'] : '',
+					'missingLang'  => $miss_lang,
+					'missingLabel' => '' !== $miss_lang ? $langs_all[ $miss_lang ]['label'] : '',
+					'postId'       => $post_id,
+					'postTitle'    => $post_title,
+					'originalUrl'  => $post_id ? (string) get_edit_post_link( $post_id, 'raw' ) : '',
+					'editorBase'   => admin_url( 'admin.php?page=posttrans-editor' ),
+					'lockPanels'   => $lock_panels,
 				),
 				POSTTRANS_JSON_FLAGS
 			) . ';',

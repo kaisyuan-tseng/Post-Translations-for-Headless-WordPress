@@ -9,8 +9,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** 当前请求要编辑的译文语言（编辑器 apiFetch 中间件通过请求头附加） */
+/**
+ * 当前请求要编辑的译文语言（编辑器 apiFetch 中间件通过请求头附加）。
+ *
+ * 只决定「显示哪一种语言」，不写任何数据：所有落库路径都各自校验 nonce
+ * （整篇编辑页 check_admin_referer()，AJAX 走 check_ajax_referer()）。
+ * 因此这里刻意不挂 nonce —— 地址栏参数要能被刷新、收藏、从 admin bar 复用。
+ */
 function posttrans_request_edit_lang() {
+	// phpcs:disable WordPress.Security.NonceVerification -- read-only display selector; every write path verifies its own nonce.
 	$lang = '';
 	if ( isset( $_SERVER['HTTP_X_POSTTRANS_LANG'] ) ) {
 		$lang = sanitize_key( wp_unslash( $_SERVER['HTTP_X_POSTTRANS_LANG'] ) );
@@ -18,6 +25,7 @@ function posttrans_request_edit_lang() {
 	if ( '' === $lang && isset( $_GET['posttrans_lang'] ) ) {
 		$lang = sanitize_key( wp_unslash( $_GET['posttrans_lang'] ) );
 	}
+	// phpcs:enable WordPress.Security.NonceVerification
 
 	if ( '' === $lang ) {
 		return '';
@@ -27,7 +35,13 @@ function posttrans_request_edit_lang() {
 	return isset( $langs[ $lang ] ) ? $lang : '';
 }
 
-/** 这篇文章是否正在以 $lang 的译文模式编辑 */
+/**
+ * 这篇文章是否正在以 $lang 的译文模式编辑。
+ *
+ * @param int    $post_id 文章 ID.
+ * @param string $lang    语言代码.
+ * @return bool
+ */
 function posttrans_is_editing_translation( $post_id, $lang ) {
 	if ( '' === $lang ) {
 		return false;
@@ -37,7 +51,7 @@ function posttrans_is_editing_translation( $post_id, $lang ) {
 	if ( ! $post || 'post' !== $post->post_type ) {
 		return false;
 	}
-	if ( $lang === posttrans_effective_base( $post->ID )['code'] ) {
+	if ( posttrans_effective_base( $post->ID )['code'] === $lang ) {
 		return false;
 	}
 
@@ -48,12 +62,13 @@ function posttrans_is_editing_translation( $post_id, $lang ) {
 /**
  * 当前请求的译文编辑语言，且必须真的能编辑这一篇的该语言。
  *
- * posttrans_request_edit_lang() 只核对「站点有没有声明这个语言」，不核对
- * 「这一篇有没有添加它」。地址栏里带着一个没添加过的语言时，若直接采信，
- * 编辑器会亮出「正在编辑 xx 译文」的标识，实际显示的却是原文 —— 标识说谎，
- * 保存也只会落回原文。所有对外输出标识的地方都走这个函数。
+ * 这里比 posttrans_request_edit_lang() 多查一步：后者只核对「站点有没有声明
+ * 这个语言」，不核对「这一篇有没有添加它」。地址栏里带着一个没添加过的语言时，
+ * 若直接采信，编辑器会亮出「正在编辑 xx 译文」的标识，实际显示的却是原文 ——
+ * 标识说谎，保存也只会落回原文。所有对外输出标识的地方都走这个函数。
  *
- * @return string 语言代码；不是有效的译文编辑请求时为空串
+ * @param int $post_id 文章 ID.
+ * @return string 语言代码；不是有效的译文编辑请求时为空串.
  */
 function posttrans_editing_lang( $post_id ) {
 	$lang = posttrans_request_edit_lang();
@@ -68,7 +83,7 @@ function posttrans_editing_lang( $post_id ) {
 /** 原生编辑器读文章时，把译文内容填进标题/摘要/正文/封面 */
 add_filter(
 	'rest_prepare_post',
-	static function ( $response, $post, $request ) {
+	static function ( $response, $post ) {
 		$lang = posttrans_request_edit_lang();
 		if ( ! posttrans_is_editing_translation( $post->ID, $lang ) ) {
 			return $response;
@@ -239,7 +254,7 @@ add_action(
 /** 译文模式下关闭自动保存，避免把译文写进原文的自动保存/修订 */
 add_filter(
 	'rest_prepare_post_type',
-	static function ( $response, $post_type, $request ) {
+	static function ( $response, $post_type ) {
 		if ( '' === posttrans_request_edit_lang() || 'post' !== $post_type->name ) {
 			return $response;
 		}

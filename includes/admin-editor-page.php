@@ -22,8 +22,13 @@ function posttrans_field_labels() {
 }
 
 /**
- * howto 行：字段说明（若有）+ 字符计数。
- * 所有文本编辑栏都带计数器；min/max 来自站点 posttrans_field_hints（缺省 0 = 不着色）。
+ * Howto 行：字段说明（若有）+ 字符计数。
+ *
+ * 所有文本编辑栏都带计数器；min/max 来自站点 posttrans_field_hints。
+ *
+ * @param string $id   计数器对应的表单字段 DOM id.
+ * @param array  $hint 该字段的说明与字数区间：text / min / max；缺省 0 表示不着色.
+ * @return void
  */
 function posttrans_field_counter( $id, $hint = array() ) {
 	?>
@@ -40,11 +45,13 @@ function posttrans_field_counter( $id, $hint = array() ) {
 /**
  * 单个语言的封面图选择框（WordPress 原生媒体库弹窗，由 assets/admin.js 驱动）。
  *
- * $meta_key    读取现值用的 meta 键
- * $name        表单字段名（整篇编辑页用 posttrans_featured_image）
- * $id_attr     DOM id
- * $fallback_id 原文特色图像的附件 ID：译文未设封面时预览它（表单值保持为空，
- *              保存不落 meta，前端回退逻辑不变）
+ * @param int    $post_id     文章 ID.
+ * @param string $meta_key    读取现值用的 meta 键.
+ * @param string $name        表单字段名（整篇编辑页用 posttrans_featured_image）.
+ * @param string $id_attr     DOM id.
+ * @param int    $fallback_id 原文特色图像的附件 ID：译文未设封面时预览它；表单值保持为空，
+ *                            保存不落 meta，前端回退逻辑不变.
+ * @return void
  */
 function posttrans_featured_box( $post_id, $meta_key, $name, $id_attr, $fallback_id = 0 ) {
 	$att_id     = absint( get_post_meta( (int) $post_id, $meta_key, true ) );
@@ -76,6 +83,10 @@ function posttrans_featured_box( $post_id, $meta_key, $name, $id_attr, $fallback
  * 点列表里的语言入口就落到这里：标题、摘要、正文全是这一语言的内容，
  * 保存只写文章 meta，原文一个字都不动。
  * 这样分语种写 SEO 文案时不用在两个框之间来回对照。
+ *
+ * @param int    $post_id 文章 ID.
+ * @param string $lang    语言代码.
+ * @return string
  */
 function posttrans_editor_url( $post_id, $lang ) {
 	return add_query_arg(
@@ -88,7 +99,13 @@ function posttrans_editor_url( $post_id, $lang ) {
 	);
 }
 
-/** 某个译文的区块编辑器地址：post.php?post=ID&action=edit&posttrans_lang=xx */
+/**
+ * 某个译文的区块编辑器地址。
+ *
+ * @param int    $post_id 文章 ID.
+ * @param string $lang    语言代码.
+ * @return string post.php?post=ID&action=edit&posttrans_lang=xx.
+ */
 function posttrans_block_editor_url( $post_id, $lang ) {
 	return add_query_arg(
 		array(
@@ -104,7 +121,7 @@ add_action(
 	'admin_menu',
 	static function () {
 		$hook = add_submenu_page(
-			null,          // 父级为 null：不出现在菜单里，只能从语言列进来
+			null,          // 父级为 null：不出现在菜单里，只能从语言列进来.
 			__( 'Edit translation', 'post-translations' ),
 			__( 'Edit translation', 'post-translations' ),
 			'edit_posts',
@@ -155,12 +172,18 @@ function posttrans_handle_editor_save() {
 		posttrans_write_meta(
 			$post_id,
 			$langs[ $lang ]['meta_prefix'] . $field,
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised inside posttrans_write_meta(), which picks wp_kses_post or sanitize_text_field per field.
 			wp_unslash( $_POST[ 'posttrans_' . $field ] )
 		);
 	}
 
 	if ( isset( $_POST['posttrans_featured_image'] ) ) {
-		posttrans_write_meta( $post_id, $langs[ $lang ]['meta_prefix'] . 'featured_image', wp_unslash( $_POST['posttrans_featured_image'] ) );
+		posttrans_write_meta(
+			$post_id,
+			$langs[ $lang ]['meta_prefix'] . 'featured_image',
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised inside posttrans_write_meta(), which absints the value and checks it is an image attachment.
+			wp_unslash( $_POST['posttrans_featured_image'] )
+		);
 	}
 
 	wp_safe_redirect( add_query_arg( 'updated', '1', posttrans_editor_url( $post_id, $lang ) ) );
@@ -177,7 +200,13 @@ function posttrans_field_hints() {
 	return (array) apply_filters( 'posttrans_field_hints', array() );
 }
 
+/**
+ * 渲染整篇译文编辑页（标题 / 摘要 / 封面 / 正文，只针对一种语言）。
+ *
+ * @return void
+ */
 function posttrans_render_editor_page() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only: which post this admin screen shows; the save handler below verifies a nonce.
 	$post_id = isset( $_GET['post'] ) ? (int) $_GET['post'] : 0;
 	$post    = get_post( $post_id );
 	$langs   = posttrans_post_langs( $post_id );
@@ -195,6 +224,7 @@ function posttrans_render_editor_page() {
 		wp_die( esc_html__( 'You are not allowed to edit this post.', 'post-translations' ) );
 	}
 
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only: which language this admin screen shows.
 	$lang = isset( $_GET['lang'] ) ? sanitize_key( wp_unslash( $_GET['lang'] ) ) : '';
 	if ( ! isset( $langs[ $lang ] ) ) {
 		$keys = array_keys( $langs );
@@ -276,6 +306,7 @@ function posttrans_render_editor_page() {
 		</a>
 		<hr class="wp-header-end" />
 
+		<?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only: shows a "saved" notice after a redirect. ?>
 		<?php if ( isset( $_GET['updated'] ) ) : ?>
 			<div class="notice notice-success is-dismissible"><p>
 				<?php
@@ -389,8 +420,8 @@ function posttrans_render_editor_page() {
 												'textarea_name' => $id,
 												'textarea_rows' => 22,
 												'media_buttons' => false,
-												'quicktags'     => true,
-												'tinymce'       => array(
+												'quicktags' => true,
+												'tinymce' => array(
 													'wpautop'          => false,
 													'wp_autoresize_on' => true,
 												),

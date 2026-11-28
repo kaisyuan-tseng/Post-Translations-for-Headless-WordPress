@@ -9,6 +9,8 @@
  *
  * Everything here is a filter returning a value; the plugin itself carries no
  * site policy.
+ *
+ * @package PostTranslations
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -88,7 +90,7 @@ add_filter(
 add_filter(
 	'posttrans_field_hints',
 	static function ( $hints ) {
-		$hints['title'] = array(
+		$hints['title']   = array(
 			'text' => 'Used as <code>&lt;title&gt;</code>, <code>og:title</code> and the page H1.',
 			'max'  => 60,
 		);

@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * 快速编辑面板的数据：原文 + 已添加的语言 + 还能添加的语言。
  *
+ * @param int $post_id 文章 ID.
  * @return array{base: array<string, string>, added: array<int, array<string, mixed>>, available: array<int, array<string, string>>}
  */
 function posttrans_quick_edit_data( $post_id ) {
@@ -62,8 +63,9 @@ function posttrans_quick_edit_data( $post_id ) {
  *
  * 标题要带上：切换原文会把译文写进文章原生字段，列表行的标题得跟着改。
  *
- * @param int    $post_id 文章 ID。
- * @param string $lang    本次操作涉及的语言；非空时触发 posttrans_languages_changed。
+ * @param int    $post_id 文章 ID.
+ * @param string $lang    本次操作涉及的语言；非空时触发 posttrans_languages_changed.
+ * @return void
  */
 function posttrans_send_quick_edit( $post_id, $lang = '' ) {
 	$data               = posttrans_quick_edit_data( $post_id );
@@ -88,6 +90,8 @@ function posttrans_send_quick_edit( $post_id, $lang = '' ) {
 /**
  * 切换原文语言：旧原文的原生字段存成旧语言的译文，新原文的译文 meta 写回原生字段。
  *
+ * @param int    $post_id  文章 ID.
+ * @param string $new_base 新的原文语言代码；必须是这篇文章已添加的语言.
  * @return true|WP_Error
  */
 function posttrans_switch_base( $post_id, $new_base ) {
@@ -309,24 +313,26 @@ add_action(
 					'nonce'   => wp_create_nonce( 'posttrans_quick_langs' ),
 					'posts'   => $state,
 					'i18n'    => array(
-						'placeholder'      => __( 'Language...', 'post-translations' ),
-						'originalLanguage' => __( 'Original language', 'post-translations' ),
-						'add'              => __( 'Add', 'post-translations' ),
-						'needBase'         => __( 'Set the original language first, then add other languages.', 'post-translations' ),
-						'cancel'           => __( 'Cancel', 'post-translations' ),
-						'edit'             => __( 'Edit', 'post-translations' ),
-						'done'             => __( 'Done', 'post-translations' ),
-						'setOriginal'      => __( 'Set as original', 'post-translations' ),
-						'delete'           => __( 'Delete', 'post-translations' ),
-						'original'         => __( 'Original', 'post-translations' ),
+						'placeholder'       => __( 'Language...', 'post-translations' ),
+						'originalLanguage'  => __( 'Original language', 'post-translations' ),
+						'add'               => __( 'Add', 'post-translations' ),
+						'needBase'          => __( 'Set the original language first, then add other languages.', 'post-translations' ),
+						'cancel'            => __( 'Cancel', 'post-translations' ),
+						'edit'              => __( 'Edit', 'post-translations' ),
+						'done'              => __( 'Done', 'post-translations' ),
+						'setOriginal'       => __( 'Set as original', 'post-translations' ),
+						'delete'            => __( 'Delete', 'post-translations' ),
+						'original'          => __( 'Original', 'post-translations' ),
+						/* translators: 1: language that becomes the original, 2: language that stops being the original. */
 						'confirmSwitchBase' => __( 'Switch the original language to %1$s? The current original (%2$s) will be saved as a translation, and the %1$s version will be moved into the post fields.', 'post-translations' ),
 						'confirmUnsetBase'  => __( 'Delete the original language setting and return to the default (no language match, output as-is)?', 'post-translations' ),
+						/* translators: %s: language version being removed. */
 						'confirmRemoveLang' => __( 'Delete the %s translation? Its content will be deleted.', 'post-translations' ),
-						'editHint'         => __( 'Click a language to edit that version.', 'post-translations' ),
-						'has'              => __( 'Has content', 'post-translations' ),
-						'empty'            => __( 'Not translated', 'post-translations' ),
-						'noTitle'          => __( '(no title)', 'post-translations' ),
-						'failed'           => __( 'Could not save. Please try again.', 'post-translations' ),
+						'editHint'          => __( 'Click a language to edit that version.', 'post-translations' ),
+						'has'               => __( 'Has content', 'post-translations' ),
+						'empty'             => __( 'Not translated', 'post-translations' ),
+						'noTitle'           => __( '(no title)', 'post-translations' ),
+						'failed'            => __( 'Could not save. Please try again.', 'post-translations' ),
 					),
 				),
 				POSTTRANS_JSON_FLAGS

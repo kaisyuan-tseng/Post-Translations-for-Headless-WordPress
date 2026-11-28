@@ -66,6 +66,8 @@
  *   Writes only touch meta: post_modified stays as it was and no revision
  *   is created. The per-post original is exposed as the read-only
  *   posttrans_base_language field on the post object.
+ *
+ * @package PostTranslations
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -103,7 +105,7 @@ if ( ! defined( 'POSTTRANS_VERSION' ) ) {
  * 却忘了动版本号时，浏览器会拿旧缓存跑到天荒地老（实际踩过：译文模式条的
  * 新代码在本地一直看不到）。生产环境不加 mtime，URL 保持稳定。
  *
- * @param string $relative 相对插件目录的资源路径，如 assets/editor.js。
+ * @param string $relative 相对插件目录的资源路径，如 assets/editor.js.
  * @return string
  */
 function posttrans_asset_ver( $relative ) {

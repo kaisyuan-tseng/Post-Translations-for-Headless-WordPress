@@ -147,7 +147,7 @@ add_action(
 	}
 );
 
-/** posttrans_base_lang 的 meta 注册：让区块编辑器能读写（随文章一起保存） */
+/** 注册 posttrans_base_lang 的 meta：让区块编辑器能读写（随文章一起保存） */
 add_action(
 	'init',
 	static function () {

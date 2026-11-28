@@ -65,7 +65,7 @@ add_action(
 	}
 );
 
-/** admin.js 的运行时配置（媒体弹窗文案） */
+/** 后台脚本的运行时配置（媒体弹窗文案） */
 function posttrans_admin_config() {
 	return array(
 		'mediaTitle' => __( 'Choose the featured image for this translation', 'post-translations' ),
@@ -73,8 +73,10 @@ function posttrans_admin_config() {
 	);
 }
 
-/* 后台样式已外置到 assets/admin.css（快速编辑 + 整篇编辑页 + 封面），
-   在 admin_enqueue_scripts 中按屏幕入队。 */
+/*
+ * 后台样式已外置到 assets/admin.css（快速编辑 + 整篇编辑页 + 封面），
+ * 在 admin_enqueue_scripts 中按屏幕入队。
+ */
 
 /* ====================================================== 未配置语言提示 */
 

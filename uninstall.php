@@ -12,6 +12,8 @@
  *
  * 插件不写 option / transient / 自定义表，也不排定时任务；options 那一步是按
  * 命名空间兜底，防止旧版本或站点脚本留下的残留。
+ *
+ * @package PostTranslations
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
@@ -22,10 +24,13 @@ require_once __DIR__ . '/includes/uninstall-keys.php';
 
 /**
  * 清理单个站点的数据。
+ *
+ * 卸载只能直接查库：meta API 没有「按前缀批量删除」，也没有缓存层可用。
  */
 function posttrans_uninstall_site() {
 	global $wpdb;
 
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery -- uninstall: no prefix-delete in the meta API, and no cache to prime.
 	$prefix = posttrans_uninstall_prefix();
 
 	/* 现格式：键都在 posttrans_ 下，一条前缀删除覆盖标题/摘要/正文/封面/启用标记/原文语言 */
@@ -45,6 +50,7 @@ function posttrans_uninstall_site() {
 
 		$wpdb->query(
 			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table name is a wpdb property; the %s list is built here and the values still go through prepare().
 				"DELETE FROM {$wpdb->postmeta} WHERE meta_key IN ({$placeholders})",
 				$current
 			)
@@ -58,6 +64,7 @@ function posttrans_uninstall_site() {
 
 		$wpdb->query(
 			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table name is a wpdb property; the %s list is built here and the values still go through prepare().
 				"DELETE FROM {$wpdb->postmeta} WHERE meta_key IN ({$placeholders})",
 				$legacy
 			)
@@ -73,6 +80,7 @@ function posttrans_uninstall_site() {
 			$wpdb->esc_like( '_transient_timeout_' . $prefix ) . '%'
 		)
 	);
+	// phpcs:enable WordPress.DB.DirectDatabaseQuery
 }
 
 if ( is_multisite() ) {

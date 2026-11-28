@@ -22,7 +22,7 @@ function posttrans_uninstall_prefix() {
  * 默认前缀是 posttrans_，但站点可以通过 posttrans_languages 的 meta_prefix
  * 换成别的；那种情况下前缀删除覆盖不到，必须按声明的语言逐个拼出来。
  *
- * @param mixed $langs 语言清单（code => 配置）。
+ * @param mixed $langs 语言清单（code => 配置）.
  * @return string[]
  */
 function posttrans_uninstall_current_keys( $langs ) {
@@ -54,7 +54,7 @@ function posttrans_uninstall_current_keys( $langs ) {
  * 1.x 的前缀是 `pt_<code>_`（代码里的连字符换成下划线）。两字母前缀直接
  * `LIKE 'pt_%'` 会误删别的插件的数据，所以按站点声明的语言逐个拼出精确键名。
  *
- * @param mixed $langs 语言清单（code => 配置）。
+ * @param mixed $langs 语言清单（code => 配置）.
  * @return string[]
  */
 function posttrans_uninstall_legacy_keys( $langs ) {
