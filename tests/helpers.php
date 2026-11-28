@@ -155,29 +155,42 @@ function pt_src( $relative ) {
 /**
  * 声明测试专用语言：pt-test / pt-alt，并确保 en 存在。
  *
- * 用例因此不依赖站点的真实语言清单，也不会碰到真实译文。
+ * 用「整体替换」而不是在传入清单上增补：插件现在自带默认语言清单，
+ * 若在这里增补，站点的真实清单和内置默认都会漏进断言，用例就不再确定。
+ * 原文语言同样钉成 en，免得结果随本地站点的 get_locale() 漂移。
  */
 function pt_register_test_languages() {
 	add_filter(
 		'posttrans_languages',
-		static function ( $langs ) {
-			if ( ! isset( $langs['en'] ) ) {
-				$langs['en'] = array(
+		static function () {
+			return array(
+				'en'      => array(
 					'label' => 'English',
 					'short' => 'EN',
-				);
-			}
-			$langs['pt-test'] = array(
-				'label' => 'Test',
-				'short' => 'TT',
+				),
+				'pt-test' => array(
+					'label' => 'Test',
+					'short' => 'TT',
+				),
+				'pt-alt'  => array(
+					'label' => 'Alt',
+					'short' => 'AL',
+				),
 			);
-			$langs['pt-alt']  = array(
-				'label' => 'Alt',
-				'short' => 'AL',
-			);
+		},
+		99
+	);
 
-			return $langs;
-		}
+	add_filter(
+		'posttrans_base_language',
+		static function () {
+			return array(
+				'code'  => 'en',
+				'label' => 'English',
+				'short' => 'EN',
+			);
+		},
+		99
 	);
 }
 

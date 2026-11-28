@@ -4,7 +4,7 @@ Tags: translation, multilingual, i18n, meta, headless
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.1
+Stable tag: 2.3.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,16 +47,34 @@ What you get in the admin:
   the previous original as a translation.
 * **A sidebar panel in the block editor** for quick edits without leaving the post.
 
-== Generic by design ==
+== Works out of the box ==
 
-The plugin implements the *mechanism*; every site decision is injected through a
-filter. It ships with no languages, no URL scheme and no assumptions about your
-stack — until you declare a language, nothing is shown (and the admin tells you how).
+Activate it and the translation UI is there: the plugin ships with a default list of
+seven languages and works out the original language from the site's own language
+setting. No configuration file is required to start translating.
+
+* **Default language list** — `en`, `zh-hans`, `zh-hant`, `ja`, `de`, `fr`, `es`,
+  labelled in their own language so the admin reads the same whatever the interface
+  language is.
+* **Default original language** — whatever *Settings → General → Site Language* says:
+  a `zh_CN` install starts with 简体中文 as the original, a `zh_TW` install with 繁體中文,
+  anything outside the built-in name table with English. The original is a site-wide
+  fact and follows the site language, not the interface language of whoever is logged in.
+* **Override or replace** — every default is a filter you can return your own value
+  from. Returning your own array replaces the built-in list entirely; extending it is
+  just adding keys to the array you were handed.
+
+Sites that had no languages before now get seven. To keep the previous "declare
+everything yourself" behaviour, return your own list from `posttrans_languages` and
+your own original from `posttrans_base_language`.
+
+== Filters ==
 
 * `posttrans_languages` — the language list: `code => [ label, short, meta_prefix? ]`.
-* `posttrans_base_language` — which language is the original by default (defaults to
-  `en / English / EN`). The original can be any language, including Chinese or
-  Arabic; individual posts can override it through the `posttrans_base_lang`
+  Defaults to the seven languages above.
+* `posttrans_base_language` — which language is the original by default. Defaults to
+  the site language as described above. The original can be any language, including
+  Chinese or Arabic; individual posts can override it through the `posttrans_base_lang`
   post meta.
 * `posttrans_fields` — fields to translate, default `title / excerpt / body`. Every
   language also carries a featured image alongside these fields.
@@ -71,7 +89,8 @@ stack — until you declare a language, nothing is shown (and the admin tells yo
   purge or nothing at all depends on how the front end renders, so the plugin does
   not assert it. Static sites can say so here.
 
-`examples/site-config.php` in the plugin folder is a ready-to-copy configuration file.
+`examples/site-config.php` in the plugin folder is a ready-to-copy configuration file
+showing both ways to change the list: extending the defaults, and replacing them.
 
 == REST ==
 
@@ -110,10 +129,10 @@ sitemaps and page caches all need to know that one post answers on several URLs.
 == Installation ==
 
 1. Upload the zip through *Plugins → Add New → Upload Plugin*, then activate.
-2. Copy `examples/site-config.php` to `wp-content/mu-plugins/` and edit the language
-   list for your site. Until then the plugin stays invisible and shows a notice
-   explaining what to declare.
-3. Open *Posts*, use *Quick Edit* to add a language version, then click it to start translating.
+2. Open *Posts*, use *Quick Edit* to add a language version, then click it to start translating.
+   The default list covers `en`, `zh-hans`, `zh-hant`, `ja`, `de`, `fr` and `es`; if your
+   site needs a different set, copy `examples/site-config.php` to `wp-content/mu-plugins/`
+   and edit the list there.
 
 Front-end contract — data model, REST payloads, preview behaviour and headless
 patterns — is documented in `INTEGRATION.md` inside the plugin folder.
@@ -159,6 +178,26 @@ The admin styles use logical properties (`margin-inline-start` and friends), so 
 UI mirrors correctly under an RTL locale.
 
 == Changelog ==
+
+= 2.3.0 =
+* The plugin now works out of the box. It ships with a default language list
+  (`en`, `zh-hans`, `zh-hant`, `ja`, `de`, `fr`, `es`) instead of starting empty, so a
+  fresh install shows the translation UI without any configuration file.
+* The default original language now follows *Settings → General → Site Language*:
+  `zh_CN` starts with 简体中文, `zh_TW` with 繁體中文, a locale outside the built-in name
+  table with English. The original is read from `get_locale()` — the site language —
+  not from the interface language of the current user, so it does not change when a
+  different administrator logs in.
+* Both defaults are still filters: return your own array from `posttrans_languages`
+  to replace the list, or from `posttrans_base_language` to pin the original.
+* Language labels are native names (English, 简体中文, 日本語), so the admin reads the
+  same whatever the interface language is.
+* Note for existing installs: a site that declared languages but never filtered
+  `posttrans_base_language` used to get English as the original. It now gets the site
+  language. Add the filter if you need the previous behaviour; sites that already
+  filter it are unaffected.
+* The "no languages declared" notice stays as a guard, but it can now only appear if
+  a filter removes every language.
 
 = 2.2.1 =
 * Renamed to **Post Translations for Headless WordPress**, with a description

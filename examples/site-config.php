@@ -2,12 +2,13 @@
 /**
  * Post Translations — example site configuration
  *
- * Copy this file into wp-content/mu-plugins/ and edit the language list.
- * The plugin itself is generic; everything site-specific lives here:
- * the languages, which one is the original, and the field help texts.
+ * The plugin works without this file: it ships with a default language list and
+ * derives the original language from the site language. Copy this file into
+ * wp-content/mu-plugins/ only when you want to change those defaults — the
+ * languages offered, the labels shown, or which language counts as the original.
  *
- * The plugin activates fine without this file — it just shows no translation
- * UI until a language is declared.
+ * Everything here is a filter returning a value; the plugin itself carries no
+ * site policy.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -16,6 +17,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /* ------------------------------------------------------------ Languages */
 
+/*
+ * The callback receives the built-in list (en, zh-hans, zh-hant, ja, de, fr, es),
+ * so "add a language" is just writing a new key, and "change a label" is writing
+ * the same key again.
+ */
 add_filter(
 	'posttrans_languages',
 	static function ( $langs ) {
@@ -26,23 +32,41 @@ add_filter(
 		 *   short       abbreviation used in the posts list column
 		 *   meta_prefix prefix of the post meta keys (defaults to posttrans_<code>_)
 		 */
-		$langs['zh-hans'] = array(
-			'label'       => '简体中文',
-			'short'       => '简中',
-			'meta_prefix' => 'posttrans_zh_hans_',
+		$langs['ko'] = array(
+			'label' => '한국어',
+			'short' => 'KO',
 		);
-		$langs['zh-hant'] = array(
-			'label'       => '繁體中文',
-			'short'       => '繁中',
-			'meta_prefix' => 'posttrans_zh_hant_',
+
+		/* Rewrite an entry that the default list already carries. */
+		$langs['de'] = array(
+			'label' => 'Deutsch (DE)',
+			'short' => 'DE',
 		);
 
 		return $langs;
 	}
 );
 
+/*
+ * To drop the built-in list entirely and offer only what this site publishes,
+ * replace the array instead of extending it:
+ *
+ * add_filter( 'posttrans_languages', static function () {
+ *     return array(
+ *         'en'      => array( 'label' => 'English', 'short' => 'EN' ),
+ *         'zh-hans' => array( 'label' => '简体中文', 'short' => '简中' ),
+ *     );
+ * } );
+ */
+
 /* --------------------------------------------------- Original language */
 
+/*
+ * By default the original follows the site language (Settings → General → Site
+ * Language). Pin it when the content is written in a language that differs from
+ * the WordPress interface language — for example an English-written site run from
+ * a Chinese admin.
+ */
 add_filter(
 	'posttrans_base_language',
 	static function () {

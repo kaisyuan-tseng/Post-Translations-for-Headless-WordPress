@@ -3,7 +3,7 @@
  * Plugin Name: Post Translations for Headless WordPress
  * Plugin URI: https://github.com/kaisyuan-tseng/Post-Translations-for-Headless-WordPress
  * Description: One post, every language. The original stays in the post's native title, excerpt, body and featured image; each translation lives in post meta and is exposed over REST, so a headless front end renders every locale from one post ID and one slug. Versions are added per post from Quick Edit, each opens its own full-page editor, and any post can declare which language it was written in. No language list, URL scheme or front-end stack is assumed: declare them through the posttrans_languages filter.
- * Version: 2.2.1
+ * Version: 2.3.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: kaisyuan-tseng
@@ -13,14 +13,17 @@
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  *
- * ── How it stays generic ──────────────────────────────────────────────
- * The plugin only implements the mechanism; every site-specific decision is
- * injected through a filter, so it works on any install:
+ * ── Defaults, and how to change them ──────────────────────────────────
+ * Every site-specific decision has a working default, so a fresh install is
+ * usable without configuration. Each one is replaced by a filter:
  *
  *   posttrans_languages      array   language list: code => [label, short, meta_prefix?]
- *                             nothing is shown until this is declared
+ *                             (ships with en / zh-hans / zh-hant / ja / de / fr / es;
+ *                             return your own array to replace the built-in list)
  *   posttrans_base_language  array   the site-wide original language: code / label / short
- *                             (defaults to en / English / EN)
+ *                             (ships with the site's own get_locale(), so a zh_CN
+ *                             install starts with 简体中文 as the original; falls
+ *                             back to en / English / EN outside the name table)
  *   posttrans_fields         array   fields to translate (default title / excerpt / body)
  *   posttrans_field_labels   array   field labels shown in the admin
  *   posttrans_field_hints    array   per-field help text and character range
@@ -86,7 +89,7 @@ add_action(
 
 /** 版本号：只在这里改，后台资源的 cache busting 跟着走 */
 if ( ! defined( 'POSTTRANS_VERSION' ) ) {
-	define( 'POSTTRANS_VERSION', '2.2.1' );
+	define( 'POSTTRANS_VERSION', '2.3.0' );
 }
 
 /**
