@@ -1,8 +1,35 @@
 === Post Translations for Headless WordPress — release archive ===
 
-Every release before 2.2.1, newest first. The readme.txt changelog keeps only the
-current version and the one before it, so the file stays small enough for the
-plugin directory to parse; this file is the rest of the history.
+Every release, newest first. readme.txt no longer carries a changelog, so this
+file is the only place the history lives.
+
+= 2.3.0 =
+* The plugin now works out of the box. It ships with a default language list
+  (`en`, `zh-hans`, `zh-hant`, `ja`, `de`, `fr`, `es`) instead of starting empty, so a
+  fresh install shows the translation UI without any configuration file.
+* The default original language now follows *Settings → General → Site Language*:
+  `zh_CN` starts with 简体中文, `zh_TW` with 繁體中文, a locale outside the built-in name
+  table with English. The original is read from `get_locale()` — the site language —
+  not from the interface language of the current user, so it does not change when a
+  different administrator logs in.
+* Both defaults are still filters: return your own array from `posttrans_languages`
+  to replace the list, or from `posttrans_base_language` to pin the original.
+* Language labels are native names (English, 简体中文, 日本語), so the admin reads the
+  same whatever the interface language is.
+* Note for existing installs: a site that declared languages but never filtered
+  `posttrans_base_language` used to get English as the original. It now gets the site
+  language. Add the filter if you need the previous behaviour; sites that already
+  filter it are unaffected.
+* The "no languages declared" notice stays as a guard, but it can now only appear if
+  a filter removes every language.
+
+= 2.2.1 =
+* Renamed to **Post Translations for Headless WordPress**, with a description
+  rewritten around the case the plugin actually serves: one post ID, one slug,
+  and every language read over REST.
+* Display name only. The plugin folder, text domain, `posttrans_` prefix, stored
+  meta keys, REST routes and filters are unchanged, so an in-place upgrade keeps
+  every existing translation.
 
 = 2.2.0 =
 * Previewing a language version now shows that version. While one is open, the

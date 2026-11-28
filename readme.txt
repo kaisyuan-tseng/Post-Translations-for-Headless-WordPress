@@ -169,34 +169,4 @@ and excerpt go through `sanitize_text_field`.
 The admin styles use logical properties (`margin-inline-start` and friends), so the
 UI mirrors correctly under an RTL locale.
 
-== Changelog ==
-
-= 2.3.0 =
-* The plugin now works out of the box. It ships with a default language list
-  (`en`, `zh-hans`, `zh-hant`, `ja`, `de`, `fr`, `es`) instead of starting empty, so a
-  fresh install shows the translation UI without any configuration file.
-* The default original language now follows *Settings → General → Site Language*:
-  `zh_CN` starts with 简体中文, `zh_TW` with 繁體中文, a locale outside the built-in name
-  table with English. The original is read from `get_locale()` — the site language —
-  not from the interface language of the current user, so it does not change when a
-  different administrator logs in.
-* Both defaults are still filters: return your own array from `posttrans_languages`
-  to replace the list, or from `posttrans_base_language` to pin the original.
-* Language labels are native names (English, 简体中文, 日本語), so the admin reads the
-  same whatever the interface language is.
-* Note for existing installs: a site that declared languages but never filtered
-  `posttrans_base_language` used to get English as the original. It now gets the site
-  language. Add the filter if you need the previous behaviour; sites that already
-  filter it are unaffected.
-* The "no languages declared" notice stays as a guard, but it can now only appear if
-  a filter removes every language.
-
-= 2.2.1 =
-* Renamed to **Post Translations for Headless WordPress**, with a description
-  rewritten around the case the plugin actually serves: one post ID, one slug,
-  and every language read over REST.
-* Display name only. The plugin folder, text domain, `posttrans_` prefix, stored
-  meta keys, REST routes and filters are unchanged, so an in-place upgrade keeps
-  every existing translation.
-
-Older releases — 2.2.0 back to 1.0.0 — are in changelog.txt.
+Full release history, 2.3.0 back to 1.0.0: changelog.txt.
