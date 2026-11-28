@@ -39,12 +39,20 @@ pt_test(
 		);
 		update_post_meta( $post_id, 'posttrans_base_lang', 'en' );
 
+		$image = pt_make_image_attachment();
+		if ( $image ) {
+			set_post_thumbnail( $post_id, $image );
+		}
+
 		$result = pt_ajax_request( 'add', $post_id, 'pt-test' );
 
 		pt_same( true, $result['json']['success'], '响应 success' );
 		pt_same( '1', get_post_meta( $post_id, 'posttrans_pt_test_enabled', true ), '启用标记' );
 		pt_same( 'EN seed', get_post_meta( $post_id, 'posttrans_pt_test_title', true ), '标题以原文为起点' );
 		pt_same( 'EN body', get_post_meta( $post_id, 'posttrans_pt_test_body', true ), '正文以原文为起点' );
+		if ( $image ) {
+			pt_same( (string) $image, get_post_meta( $post_id, 'posttrans_pt_test_featured_image', true ), '封面图以原文为起点' );
+		}
 		pt_same( array( 'pt-test' ), array_column( $result['json']['data']['added'], 'code' ), '响应里带回新语言' );
 	}
 );

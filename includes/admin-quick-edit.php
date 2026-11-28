@@ -235,7 +235,7 @@ function posttrans_ajax_quick_langs() {
 		$prefix = $langs[ $lang ]['meta_prefix'];
 
 		/*
-		 * 新语言版本以原文为起点：把原文的标题、摘要、正文复制一份，译者直接在
+		 * 新语言版本以原文为起点：把原文的标题、摘要、正文和封面图复制一份，译者直接在
 		 * 副本上改。已经有内容的（旧数据、删掉后又加回来）不覆盖。
 		 * 正文走 posttrans_write_meta()，区块注释（<!-- wp:… -->）会被 KSES 保留。
 		 */
@@ -249,6 +249,11 @@ function posttrans_ajax_quick_langs() {
 				if ( '' !== trim( (string) $value ) ) {
 					posttrans_write_meta( $post_id, $prefix . $field, $value );
 				}
+			}
+
+			$thumb_id = absint( get_post_thumbnail_id( $post_id ) );
+			if ( $thumb_id ) {
+				posttrans_write_meta( $post_id, $prefix . 'featured_image', (string) $thumb_id );
 			}
 		}
 
