@@ -34,7 +34,7 @@
 
 **关键点：原文不在 meta 里。** 一篇文章永远有一份"原生内容"，它是哪种语言由 `posttrans_base_lang` 或站点默认决定。其余声明语言都是译文。
 
-语言清单与站点默认原文都有内置默认值：清单是 `en / zh-hans / zh-hant / ja / de / fr / es`，默认原文跟着 WordPress 的站点语言（`get_locale()`，如 `zh_CN` → `zh-hans`；不在名称表内则 `en`）。两者都可以用过滤器整体替换，见 [6.1](#61-过滤器)。
+语言清单与站点默认原文都有内置默认值：清单是 `en / zh-hans / zh-hant / ja / de / fr / es`（只是后台可选语言的调色板，不是前端契约——多出来的语言不产生数据，前端按代码自己取）；默认原文固定 `en`，**不读 `get_locale()`**——站点语言是界面设置，跟正文用什么语言写是两件事。两者都可以用过滤器整体替换，见 [6.1](#61-过滤器)。
 
 ### 1.2 meta 键名
 
@@ -426,8 +426,8 @@ await fetch(`${WP}/wp-json/wp/v2/posts/${id}`, {
 
 | 过滤器 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `posttrans_languages` | array | 内置 7 种：`en, zh-hans, zh-hant, ja, de, fr, es` | 语言清单：`code => [label, short, meta_prefix?]`；返回自己的数组会整体替换默认清单 |
-| `posttrans_base_language` | array | 跟随站点语言（`get_locale()`，不在名称表内时 `en`） | 站点默认原文语言 |
+| `posttrans_languages` | array | 内置 7 种：`en, zh-hans, zh-hant, ja, de, fr, es` | 语言清单：`code => [label, short, meta_prefix?]`；只是后台调色板，返回自己的数组会整体替换 |
+| `posttrans_base_language` | array | `en / English / EN`（不读站点语言） | 站点默认原文语言 |
 | `posttrans_fields` | array | `title, excerpt, body` | 要翻译的字段 |
 | `posttrans_field_labels` | array | Title / Excerpt / Body | 后台字段标签 |
 | `posttrans_field_hints` | array | `[]` | 字段说明与字数区间：`[ 'text' => '', 'min' => 0, 'max' => 0 ]` |

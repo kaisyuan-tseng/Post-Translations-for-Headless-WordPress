@@ -10,113 +10,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * 已知语言的名称表：代码 → [label, short]，与语言清单同构。
+ * 内置默认语言清单：装完即可用，不必先写配置文件。
  *
- * 只回答「这个代码叫什么」，不决定站点发布哪些语言。用母语名称而不是
- * 「当前后台语言里的叫法」，是为了让同一份默认清单在任何后台语言下
- * 显示一致；站点要本地化的名字，自己用 posttrans_languages 覆盖。
+ * 这份清单只是「后台可以添加哪些语言」的调色板，不是前端契约 —— 前端按语言
+ * 代码自己挑，清单里多出来的语言不影响任何渲染，也不产生任何数据。站点要收窄
+ * 或扩宽，用 posttrans_languages 过滤器返回自己的清单即可，默认值会被整体替换。
+ *
+ * 名称用各语言的母语写法，不随后台界面语言变化。
  *
  * @return array<string, array{label:string, short:string}>
  */
-function posttrans_language_names() {
+function posttrans_default_languages() {
 	return array(
 		'en'      => array( 'label' => 'English', 'short' => 'EN' ),
 		'zh-hans' => array( 'label' => '简体中文', 'short' => '简中' ),
 		'zh-hant' => array( 'label' => '繁體中文', 'short' => '繁中' ),
 		'ja'      => array( 'label' => '日本語', 'short' => 'JA' ),
-		'ko'      => array( 'label' => '한국어', 'short' => 'KO' ),
 		'de'      => array( 'label' => 'Deutsch', 'short' => 'DE' ),
 		'fr'      => array( 'label' => 'Français', 'short' => 'FR' ),
 		'es'      => array( 'label' => 'Español', 'short' => 'ES' ),
-		'pt'      => array( 'label' => 'Português', 'short' => 'PT' ),
-		'it'      => array( 'label' => 'Italiano', 'short' => 'IT' ),
-		'nl'      => array( 'label' => 'Nederlands', 'short' => 'NL' ),
-		'ru'      => array( 'label' => 'Русский', 'short' => 'RU' ),
-		'pl'      => array( 'label' => 'Polski', 'short' => 'PL' ),
-		'tr'      => array( 'label' => 'Türkçe', 'short' => 'TR' ),
-		'ar'      => array( 'label' => 'العربية', 'short' => 'AR' ),
-		'th'      => array( 'label' => 'ไทย', 'short' => 'TH' ),
-		'vi'      => array( 'label' => 'Tiếng Việt', 'short' => 'VI' ),
-		'id'      => array( 'label' => 'Bahasa Indonesia', 'short' => 'ID' ),
-		'hi'      => array( 'label' => 'हिन्दी', 'short' => 'HI' ),
-	);
-}
-
-/**
- * 内置默认清单包含哪些语言。
- *
- * 覆盖「原文 + 常见译文」的组合，装完就有东西可翻；站点要收窄或扩宽，
- * 用 posttrans_languages 过滤器返回自己的清单即可，默认值会被整体替换。
- *
- * @return string[]
- */
-function posttrans_default_language_codes() {
-	return array( 'en', 'zh-hans', 'zh-hant', 'ja', 'de', 'fr', 'es' );
-}
-
-/**
- * 内置默认语言清单（装完即可用，不必先写配置文件）。
- *
- * @return array<string, array{label:string, short:string}>
- */
-function posttrans_default_languages() {
-	$names = posttrans_language_names();
-	$out   = array();
-
-	foreach ( posttrans_default_language_codes() as $code ) {
-		/* 名称表与默认清单必须对得上；对不上就跳过，别让后台报 undefined index。 */
-		if ( isset( $names[ $code ] ) ) {
-			$out[ $code ] = $names[ $code ];
-		}
-	}
-
-	return $out;
-}
-
-/**
- * WordPress 站点语言（get_locale）→ 插件用的语言代码。
- *
- * zh_CN / zh_SG → zh-hans；zh_TW / zh_HK / zh_MO / zh_Hant → zh-hant；
- * 其余取语言主标签（de_DE_formal → de）。这里是纯函数，方便单独测。
- *
- * @param string $locale 形如 zh_CN、de_DE_formal、ja 的 locale。
- * @return string
- */
-function posttrans_locale_language_code( $locale ) {
-	$locale = strtolower( str_replace( '-', '_', (string) $locale ) );
-	$parts  = explode( '_', $locale );
-	$lang   = $parts[0];
-
-	if ( 'zh' === $lang ) {
-		$traditional = false !== strpos( $locale, 'hant' )
-			|| in_array( $locale, array( 'zh_tw', 'zh_hk', 'zh_mo' ), true );
-
-		return $traditional ? 'zh-hant' : 'zh-hans';
-	}
-
-	return $lang;
-}
-
-/**
- * 默认原文语言：跟着站点的语言设置走，不在名称表里时回落 English。
- *
- * 用 get_locale()（站点语言）而不是 determine_locale()（当前用户的界面语言）：
- * 原文语言是站点级事实，不能因为换个管理员登录就变。
- *
- * @return array{code:string, label:string, short:string}
- */
-function posttrans_default_base_language() {
-	$names = posttrans_language_names();
-	$code  = posttrans_locale_language_code( get_locale() );
-
-	if ( ! isset( $names[ $code ] ) ) {
-		$code = 'en';
-	}
-
-	return array(
-		'code'  => $code,
-		'label' => $names[ $code ]['label'],
-		'short' => $names[ $code ]['short'],
 	);
 }
 
@@ -153,11 +65,22 @@ function posttrans_langs() {
 	return $out;
 }
 
-/** 站点级原文语言（也就是没有 meta 时的默认原文）：默认跟站点语言，可整体覆盖 */
+/**
+ * 站点级原文语言（没有逐篇 meta 时的默认原文）。
+ *
+ * 来源只有两处：posttrans_base_language 过滤器的返回值，以及这里的字面量 en。
+ * 不去猜 get_locale() —— 站点语言是「后台界面用哪种语言」的设置，和「正文是用
+ * 哪种语言写的」没有必然关系（中文后台跑英文内容的站很常见），拿界面配置推断
+ * 内容语义就是耦合。要改，一行过滤器的事。
+ */
 function posttrans_base_language() {
 	$base = (array) apply_filters(
 		'posttrans_base_language',
-		posttrans_default_base_language()
+		array(
+			'code'  => 'en',
+			'label' => 'English',
+			'short' => 'EN',
+		)
 	);
 
 	return array(

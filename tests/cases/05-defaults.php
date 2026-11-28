@@ -1,6 +1,6 @@
 <?php
 /**
- * 默认值：内置语言清单、站点语言 → 原文语言、以及过滤器的覆盖方式。
+ * 默认值：内置语言清单、默认原文语言、以及过滤器的覆盖方式。
  *
  * 这个文件故意不调用 pt_register_test_languages()：要验的是「没有站点配置时」
  * 插件拿出来的东西。本站真实的 mu-plugin 清单仍然会生效，所以涉及 posttrans_langs()
@@ -13,12 +13,6 @@ pt_test(
 		$defaults = posttrans_default_languages();
 
 		pt_same( array( 'en', 'zh-hans', 'zh-hant', 'ja', 'de', 'fr', 'es' ), array_keys( $defaults ), '默认语言与顺序' );
-
-		/* 默认清单只是名称表的子集；两者不同步会静默丢语言（实现里有 isset 兜底）。 */
-		$names = posttrans_language_names();
-		foreach ( posttrans_default_language_codes() as $code ) {
-			pt_assert( isset( $names[ $code ] ), '名称表缺少默认语言：' . $code );
-		}
 
 		foreach ( $defaults as $code => $conf ) {
 			pt_assert( '' !== $conf['label'], $code . ' 应有 label' );
@@ -49,82 +43,41 @@ pt_test(
 );
 
 pt_test(
-	'locale → 语言代码：大小写、连字符、中文繁简分支',
-	function () {
-		$cases = array(
-			'en_US'        => 'en',
-			'en'           => 'en',
-			'zh_CN'        => 'zh-hans',
-			'zh_SG'        => 'zh-hans',
-			'ZH_cn'        => 'zh-hans',
-			'zh_TW'        => 'zh-hant',
-			'zh_HK'        => 'zh-hant',
-			'zh_MO'        => 'zh-hant',
-			'zh_Hant'      => 'zh-hant',
-			'zh-Hant-TW'   => 'zh-hant',
-			'ja'           => 'ja',
-			'ja_JP'        => 'ja',
-			'de_DE_formal' => 'de',
-			'pt_BR'        => 'pt',
-			'es_419'       => 'es',
-		);
-
-		foreach ( $cases as $locale => $expected ) {
-			pt_same( $expected, posttrans_locale_language_code( $locale ), 'locale：' . $locale );
-		}
-	}
-);
-
-pt_test(
-	'默认原文语言：跟着站点语言（zh_CN → 简体中文）',
+	'默认原文语言：固定 en，不读站点语言',
 	function () {
 		$pin = static function () {
 			return 'zh_CN';
 		};
 		add_filter( 'locale', $pin );
 
-		$base = posttrans_default_base_language();
+		$code = posttrans_base_language()['code'];
 
 		remove_filter( 'locale', $pin );
 
-		pt_same( 'zh-hans', $base['code'], '中文站的默认原文代码' );
-		pt_same( '简体中文', $base['label'], '原文语言的标签' );
-		pt_same( '简中', $base['short'], '原文语言的简称' );
+		/*
+		 * 只断言代码：本站的 mu-plugin 会覆盖 label（按后台语言返回「英语 (en)」之类的
+		 * 本地化写法），那是站点自己的政策。字面量的 label / short 在最后一条
+		 * 「没有任何过滤器」的用例里验，那里才是插件自己的默认值。
+		 */
+		pt_same( 'en', $code, '中文后台不会把原文语言推成中文' );
 	}
 );
 
 pt_test(
-	'默认原文语言：繁体站 → zh-hant，英文站 → en',
+	'默认原文语言：换任何站点语言都不变（界面设置不进内容语义）',
 	function () {
-		foreach ( array( 'zh_TW' => 'zh-hant', 'en_US' => 'en' ) as $locale => $expected ) {
+		foreach ( array( 'zh_TW', 'ja', 'de_DE_formal', 'pt_BR', 'xx_XX' ) as $locale ) {
 			$pin = static function () use ( $locale ) {
 				return $locale;
 			};
 			add_filter( 'locale', $pin );
 
-			$code = posttrans_default_base_language()['code'];
+			$code = posttrans_base_language()['code'];
 
 			remove_filter( 'locale', $pin );
 
-			pt_same( $expected, $code, 'locale：' . $locale );
+			pt_same( 'en', $code, 'locale 为 ' . $locale . ' 时原文仍应是 en' );
 		}
-	}
-);
-
-pt_test(
-	'默认原文语言：名称表里没有的站点语言回落 en',
-	function () {
-		$pin = static function () {
-			return 'xx_XX';
-		};
-		add_filter( 'locale', $pin );
-
-		$base = posttrans_default_base_language();
-
-		remove_filter( 'locale', $pin );
-
-		pt_same( 'en', $base['code'], '未知语言回落 en' );
-		pt_same( 'English', $base['label'], '回落后的标签' );
 	}
 );
 
@@ -179,7 +132,7 @@ pt_test(
 );
 
 pt_test(
-	'没有任何过滤器时（新装站点）：七种语言 + 站点语言作为原文',
+	'没有任何过滤器时（新装站点）：七种语言 + English 原文',
 	function () {
 		/*
 		 * 本站点自己的 mu-plugin 也挂了这两个过滤器，所以要模拟「干净新装」
@@ -199,8 +152,7 @@ pt_test(
 
 		pt_same( array( 'en', 'zh-hans', 'zh-hant', 'ja', 'de', 'fr', 'es' ), array_keys( $langs ), '新装站点拿到的语言清单' );
 		pt_same( 'posttrans_zh_hans_', $langs['zh-hans']['meta_prefix'], '默认清单同样补齐 meta_prefix' );
-		pt_same( 'zh-hans', $base['code'], '新装中文站的原文语言' );
-		pt_same( '简体中文', $base['label'], '原文语言标签' );
-		pt_same( '简中', $base['short'], '原文语言简称' );
+		pt_same( 'en', $base['code'], '新装中文站的原文语言仍是 en' );
+		pt_same( 'English', $base['label'], '原文语言标签' );
 	}
 );

@@ -49,13 +49,19 @@ What you get in the admin:
 
 == Works out of the box ==
 
-Activate it and the translation UI is there. The plugin ships with `en`, `zh-hans`,
+Activate it and the translation UI is there. The plugin offers `en`, `zh-hans`,
 `zh-hant`, `ja`, `de`, `fr` and `es`, labelled in their own language so the admin reads
-the same whatever the interface language is. The original language comes from
-*Settings → General → Site Language*: a `zh_CN` install starts with 简体中文 as the
-original, a `zh_TW` install with 繁體中文, and a locale outside the built-in name table
-falls back to English. The original is a site-wide fact, so it follows the site
-language rather than the interface language of whoever is logged in.
+the same whatever the interface language is.
+
+That list is a palette for the editor, not a front-end contract. A language that nobody
+adds to a post produces no data and no output, and a headless front end simply asks for
+the codes it wants — extra entries cost nothing.
+
+The original language defaults to English and stays English whatever *Settings → General
+→ Site Language* says: the site language decides which language the admin speaks, not
+which language the content is written in, so the plugin does not read one to guess the
+other. Posts can each declare their own original in Quick Edit, and the site-wide
+default is one filter away.
 
 Both are filters. Returning your own array replaces the built-in one; to keep the
 previous "declare everything yourself" behaviour, return your own list from
@@ -64,11 +70,12 @@ previous "declare everything yourself" behaviour, return your own list from
 == Filters ==
 
 * `posttrans_languages` — the language list: `code => [ label, short, meta_prefix? ]`.
-  Defaults to the seven languages above.
+  Defaults to the seven languages above. It is a palette for the editor, not a
+  front-end contract: extra entries produce no data and no output.
 * `posttrans_base_language` — which language is the original by default. Defaults to
-  the site language as described above. The original can be any language, including
-  Chinese or Arabic; individual posts can override it through the `posttrans_base_lang`
-  post meta.
+  `en / English / EN` and is not derived from the site language. The original can be any
+  language, including Chinese or Arabic; individual posts can override it through the
+  `posttrans_base_lang` post meta.
 * `posttrans_fields` — fields to translate, default `title / excerpt / body`. Every
   language also carries a featured image alongside these fields.
 * `posttrans_field_labels` — field labels in the admin.

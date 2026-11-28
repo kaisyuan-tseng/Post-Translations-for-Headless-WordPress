@@ -18,12 +18,16 @@
  * usable without configuration. Each one is replaced by a filter:
  *
  *   posttrans_languages      array   language list: code => [label, short, meta_prefix?]
- *                             (ships with en / zh-hans / zh-hant / ja / de / fr / es;
- *                             return your own array to replace the built-in list)
+ *                             (ships with en / zh-hans / zh-hant / ja / de / fr / es.
+ *                             This is only the palette the admin offers; it is not a
+ *                             front-end contract and extra entries cost nothing, so a
+ *                             headless front end asks for whatever code it wants.
+ *                             Return your own array to replace the built-in list.)
  *   posttrans_base_language  array   the site-wide original language: code / label / short
- *                             (ships with the site's own get_locale(), so a zh_CN
- *                             install starts with 简体中文 as the original; falls
- *                             back to en / English / EN outside the name table)
+ *                             (defaults to the literal en / English / EN. It is
+ *                             deliberately not derived from get_locale(): the site
+ *                             language is an interface setting, and which language the
+ *                             content is written in is a separate fact.)
  *   posttrans_fields         array   fields to translate (default title / excerpt / body)
  *   posttrans_field_labels   array   field labels shown in the admin
  *   posttrans_field_hints    array   per-field help text and character range

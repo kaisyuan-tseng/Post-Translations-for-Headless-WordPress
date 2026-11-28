@@ -2,10 +2,10 @@
 /**
  * Post Translations — example site configuration
  *
- * The plugin works without this file: it ships with a default language list and
- * derives the original language from the site language. Copy this file into
- * wp-content/mu-plugins/ only when you want to change those defaults — the
- * languages offered, the labels shown, or which language counts as the original.
+ * The plugin works without this file: it ships with a default language list and a
+ * default original language of English. Copy this file into wp-content/mu-plugins/
+ * only when you want to change those defaults — the languages offered, the labels
+ * shown, or which language counts as the original.
  *
  * Everything here is a filter returning a value; the plugin itself carries no
  * site policy.
@@ -62,10 +62,10 @@ add_filter(
 /* --------------------------------------------------- Original language */
 
 /*
- * By default the original follows the site language (Settings → General → Site
- * Language). Pin it when the content is written in a language that differs from
- * the WordPress interface language — for example an English-written site run from
- * a Chinese admin.
+ * The default original is the literal en / English / EN. It is not derived from the
+ * site language, because that setting says which language the admin speaks, not which
+ * language the content is written in. Declare a different one here when the site writes
+ * in something else — Chinese content run from a Chinese admin is the obvious case.
  */
 add_filter(
 	'posttrans_base_language',
