@@ -188,6 +188,40 @@ pt_test(
 );
 
 pt_test(
+	'译文模式保存：语言版本已被删除时拒绝保存，原文字段不动',
+	function () {
+		wp_set_current_user( 1 );
+		$post_id = pt_make_post(
+			array(
+				'post_title'   => 'EN keep',
+				'post_excerpt' => 'EN excerpt',
+				'post_content' => 'EN body',
+			)
+		);
+		/* 不写 enabled、不写译文 meta：模拟这个语言版本已在别处被删掉 */
+
+		$_SERVER['HTTP_X_POSTTRANS_LANG'] = 'pt-test';
+
+		$request = new WP_REST_Request( 'POST', '/wp/v2/posts/' . $post_id );
+		$request->set_param( 'title', '已失效译文的标题' );
+		$request->set_param( 'excerpt', '已失效译文的摘要' );
+		$request->set_param( 'content', '已失效译文的正文' );
+		$response = rest_do_request( $request );
+
+		unset( $_SERVER['HTTP_X_POSTTRANS_LANG'] );
+
+		pt_assert( $response->is_error(), '应拒绝保存' );
+		pt_same( 409, $response->get_status(), '冲突状态码' );
+
+		$post = get_post( $post_id );
+		pt_same( 'EN keep', $post->post_title, '原文标题不被覆盖' );
+		pt_same( 'EN excerpt', $post->post_excerpt, '原文摘要不被覆盖' );
+		pt_same( 'EN body', $post->post_content, '原文正文不被覆盖' );
+		pt_assert( ! metadata_exists( 'post', $post_id, 'posttrans_pt_test_title' ), '也不应重建译文 meta' );
+	}
+);
+
+pt_test(
 	'专用端点：写入后触发 posttrans_translations_saved（静态站点据此重建）',
 	function () {
 		wp_set_current_user( 1 );

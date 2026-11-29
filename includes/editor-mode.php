@@ -140,8 +140,20 @@ add_filter(
 	'rest_pre_insert_post',
 	static function ( $prepared_post, $request ) {
 		$lang = posttrans_request_edit_lang();
-		if ( empty( $prepared_post->ID ) || ! posttrans_is_editing_translation( (int) $prepared_post->ID, $lang ) ) {
+		if ( empty( $prepared_post->ID ) || '' === $lang ) {
 			return $prepared_post;
+		}
+		if ( ! posttrans_is_editing_translation( (int) $prepared_post->ID, $lang ) ) {
+			/*
+			 * 编辑器停留在已失效的译文视图里（例如另一个标签页删掉了这个语言版本，
+			 * 或刚在侧边栏删掉了它）。此时不能按普通文章保存：画布里的译文会覆盖
+			 * 原文的原生字段。拒绝保存，让页面刷新后回到原文再改。
+			 */
+			return new WP_Error(
+				'posttrans_translation_gone',
+				__( 'This language version no longer exists. Reload the page and edit the original instead.', 'post-translations' ),
+				array( 'status' => 409 )
+			);
 		}
 
 		$post   = get_post( (int) $prepared_post->ID );

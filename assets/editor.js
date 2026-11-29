@@ -473,6 +473,26 @@
         .then(function () { setBusy(false); });
     }
 
+    /**
+     * 删掉当前正在编辑的译文后按入口原路返回。
+     *
+     * 从列表或原文编辑器点进来的，来源页就是上一页；直接在地址栏打开、没有同源
+     * 来源页的，退回原文。两种情况都不能留在已失效的译文视图里继续保存。
+     */
+    function leaveDeletedTranslation() {
+      var fallback = CONF.originalUrl || ("post.php?post=" +
+        select("core/editor").getCurrentPostId() + "&action=edit");
+      var referrer = document.referrer || "";
+
+      /* 只回同源页面，避免被外部来源页带走 */
+      if (referrer.indexOf(window.location.origin + "/") === 0) {
+        window.location.href = referrer;
+        return;
+      }
+
+      window.location.href = fallback;
+    }
+
     /** 删除一个语言的译文（与快速编辑共用同一个 AJAX 处理器） */
     function deleteLanguage(code) {
       if (!code || busy) return;
@@ -493,6 +513,14 @@
       setError(null);
       quickRequest("remove", code)
         .then(function (next) {
+          /*
+           * 删掉的是正在编辑的译文：按入口原路返回，别停在已失效的译文视图里。
+           */
+          if (code === EDIT_LANG) {
+            leaveDeletedTranslation();
+            return;
+          }
+
           var nextData = Object.assign({}, data);
           delete nextData[code];
           setData(nextData);
