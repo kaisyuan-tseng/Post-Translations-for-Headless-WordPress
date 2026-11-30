@@ -3,6 +3,20 @@
 Every release, newest first. readme.txt no longer carries a changelog, so this
 file is the only place the history lives.
 
+= 2.4.0 =
+* Language changes are staged and applied when the post is saved. Adding a
+  language, removing one, or switching the original now rides on the native
+  Save / Update button instead of a separate AJAX request.
+* The block editor sidebar and Quick Edit share one list: Add opens an inline
+  language select, Edit reveals set-as-original and delete, the original row
+  carries an Original tag, and the language being edited shows an Editing tag.
+* Quick Edit keeps you on the list while language changes are unsaved: the
+  original row's pencil is disabled until Update is clicked.
+* The old instant-save AJAX path, which surfaced "Could not save. Please try
+  again." on some installs, is gone. The version bump also busts cached admin
+  assets so the new panel actually loads after an update.
+* The sidebar's "1 of 1 translations filled in" counter was removed.
+
 = 2.3.1 =
 * Fixed: choosing the site's default language as a post's original language now
   sticks. The plugin used to delete the per-post value when it matched the site

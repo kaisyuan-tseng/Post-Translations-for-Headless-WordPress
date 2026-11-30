@@ -4,7 +4,7 @@ Tags: translation, multilingual, i18n, meta, headless
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.1
+Stable tag: 2.4.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,17 +27,13 @@ your front end chooses.
 What you get in the admin:
 
 * **Language versions in Quick Edit.** Each post starts with no translations.
-  Add a language from Quick Edit and it becomes a clickable entry in the same
-  row — open it to write that language's title, excerpt, body and featured
-  image. A status dot shows whether the body is already written, and only
-  added languages appear in the editor's translation panel. Click Remove in the
-  same row, pick one language, then confirm removal; that version's translation
-  content is deleted. The Original language selector can make any added version
-  the original.
-* **A full-page editor per language.** Click a language and you get that language's
-  title, excerpt and body in one screen. Saving writes only the translation — the
-  original is never touched. Handy when each language needs its own SEO title and
-  meta description.
+  The language list sits above the Update button: Add opens a language select,
+  Edit reveals set-as-original and delete, and the original row is tagged
+  Original. Changes are staged and written when you click Update.
+* **A dedicated editor per language.** Open a language from the list and you get
+  that language's title, excerpt and body in one screen. Saving writes only the
+  translation — the original is never touched. Handy when each language needs
+  its own SEO title and meta description.
 * **A featured image per language.** Each translation can carry its own cover
   (picked from the native media library); when left empty the original's featured
   image is used.
@@ -45,7 +41,9 @@ What you get in the admin:
   `posttrans_base_language` filter. Quick Edit can make any added version the
   original; switching moves the chosen version into the post fields and saves
   the previous original as a translation.
-* **A sidebar panel in the block editor** for quick edits without leaving the post.
+* **A sidebar panel in the block editor** with the same language list and
+  Original / Editing tags, so language changes can be staged without leaving
+  the post.
 
 == Works out of the box ==
 

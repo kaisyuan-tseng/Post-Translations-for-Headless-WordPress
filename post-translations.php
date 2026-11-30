@@ -3,7 +3,7 @@
  * Plugin Name: Post Translations for Headless WordPress
  * Plugin URI: https://github.com/kaisyuan-tseng/Post-Translations-for-Headless-WordPress
  * Description: One post, every language. The original stays in the post's native title, excerpt, body and featured image; each translation lives in post meta and is exposed over REST, so a headless front end renders every locale from one post ID and one slug. Versions are added per post from Quick Edit, each opens its own full-page editor, and any post can declare which language it was written in. Ships with a 19-language palette and an English original; replace either through the posttrans_languages and posttrans_base_language filters.
- * Version: 2.3.1
+ * Version: 2.4.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: kaisyuan-tseng
@@ -102,7 +102,7 @@ add_action(
 
 /** 版本号：只在这里改，后台资源的 cache busting 跟着走 */
 if ( ! defined( 'POSTTRANS_VERSION' ) ) {
-	define( 'POSTTRANS_VERSION', '2.3.1' );
+	define( 'POSTTRANS_VERSION', '2.4.0' );
 }
 
 /**

@@ -20,7 +20,7 @@ PO_PATH = os.path.join(LANG_DIR, "post-translations-zh_CN.po")
 
 # Keep the POT header version in sync with the plugin header / readme stable tag.
 PROJECT_NAME = "Post Translations for Headless WordPress"
-PROJECT_VERSION = "2.3.1"
+PROJECT_VERSION = "2.4.0"
 POT_PLURAL_FORMS = "nplurals=2; plural=(n != 1);"
 
 ENTRY_RE = re.compile(
