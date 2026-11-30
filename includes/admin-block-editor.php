@@ -24,7 +24,7 @@ function posttrans_panel_hint() {
 
 
 /**
- * 区块编辑器侧边栏面板 + 全屏弹窗：在编辑器里直接编辑这篇的译文。
+ * 区块编辑器侧边栏面板：列出语言版本，添加 / 删除 / 切换原文都先暂存、随原生保存提交。
  * 列表快速编辑里的语言入口打开的是整篇译文编辑页。
  */
 add_action(
@@ -104,8 +104,6 @@ add_action(
 				array(
 					'langs'        => $langs,
 					'quick'        => $quick,
-					'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
-					'langsNonce'   => wp_create_nonce( 'posttrans_quick_langs' ),
 					'root'         => esc_url_raw( rest_url( 'post-translations/v1/' ) ),
 					'panelHint'    => posttrans_panel_hint(),
 					'editLang'     => $open_lang,

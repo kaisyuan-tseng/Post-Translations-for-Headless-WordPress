@@ -109,12 +109,6 @@ msgstr "语言版本"
 msgid "no languages have been declared yet, so no translation UI is shown. Declare them through the %s filter, for example:"
 msgstr "还没有声明任何语言，因此后台不会出现译文入口。用 %s 过滤器声明即可，例如："
 
-msgid "(no title)"
-msgstr "（无标题）"
-
-msgid "Not translated"
-msgstr "未翻译"
-
 msgid "Edit"
 msgstr "编辑"
 
@@ -157,9 +151,6 @@ msgstr "先保存草稿，再回来编辑译文。"
 msgid "Could not load translations."
 msgstr "读取失败"
 
-msgid "%1$d of %2$d translations filled in."
-msgstr "已完成 %1$d / %2$d 种译文。"
-
 msgid "Reload"
 msgstr "重新读取"
 
@@ -184,9 +175,6 @@ msgstr "先设定原文版本，再添加其它语言。"
 msgid "Delete the original language setting and return to the default (no language match, output as-is)?"
 msgstr "删除原文语言设置并恢复为默认（不匹配任何语言，直出）？"
 
-msgid "Delete the other language versions first."
-msgstr "请先删除其它语言版本。"
-
 msgid "Language version"
 msgstr "语言版本"
 
@@ -202,9 +190,6 @@ msgstr "这篇文章还没有添加 %s 版本，当前显示的是原文。"
 msgid "Back to original"
 msgstr "返回原文"
 
-msgid "Editing"
-msgstr "编辑中"
-
 msgid "Delete"
 msgstr "删除"
 
@@ -217,26 +202,26 @@ msgstr "完成"
 msgid "No language versions yet."
 msgstr "还没有添加任何语言版本。"
 
-msgid "Could not save. Please try again."
-msgstr "保存失败，请重试。"
-
 msgid "Invalid language."
 msgstr "语言无效。"
-
-msgid "Invalid action."
-msgstr "操作无效。"
 
 msgid "This language version no longer exists. Reload the page and edit the original instead."
 msgstr "该语言版本已不存在，请刷新页面改为编辑原文。"
 
-msgid "Click a language to edit that version."
-msgstr "点击语言即可编辑该版本。"
+msgid "Language changes are applied when you click Update."
+msgstr "语言改动会在点击「更新」后生效。"
+
+msgid "Language changes are saved with the post."
+msgstr "语言改动会随文章一起保存。"
 
 msgid "No language versions have been added to this post yet. <a href=\"%s\">Add one from Quick Edit in the posts list.</a>"
 msgstr "这篇文章还没有添加语言版本。<a href=\"%s\">在文章列表的快速编辑里添加。</a>"
 
 msgid "Original"
 msgstr "原文"
+
+msgid "Editing"
+msgstr "编辑中"
 
 msgid "Switch the original language to %1$s? The current original (%2$s) will be saved as a translation, and the %1$s version will be moved into the post fields."
 msgstr "将原文语言切换为%1$s？当前原文（%2$s）会保存为译文，%1$s版本的内容会写入文章字段。"

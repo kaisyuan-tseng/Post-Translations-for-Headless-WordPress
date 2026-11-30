@@ -222,6 +222,27 @@ pt_test(
 );
 
 pt_test(
+	'区块编辑器：随文章保存提交的暂存操作被应用并清掉',
+	function () {
+		wp_set_current_user( 1 );
+		$post_id = pt_make_post( array( 'post_title' => 'EN staged' ) );
+
+		$request = new WP_REST_Request( 'POST', '/wp/v2/posts/' . $post_id );
+		$request->set_param(
+			'meta',
+			array(
+				'posttrans_staged' => wp_json_encode( array( 'add' => array( 'pt-test' ) ) ),
+			)
+		);
+		$response = rest_do_request( $request );
+
+		pt_same( 200, $response->get_status(), '保存成功' );
+		pt_same( '1', get_post_meta( $post_id, 'posttrans_pt_test_enabled', true ), '暂存操作已应用' );
+		pt_assert( ! metadata_exists( 'post', $post_id, 'posttrans_staged' ), '暂存 meta 已清掉' );
+	}
+);
+
+pt_test(
 	'专用端点：写入后触发 posttrans_translations_saved（静态站点据此重建）',
 	function () {
 		wp_set_current_user( 1 );

@@ -103,12 +103,6 @@ msgstr ""
 msgid "no languages have been declared yet, so no translation UI is shown. Declare them through the %s filter, for example:"
 msgstr ""
 
-msgid "(no title)"
-msgstr ""
-
-msgid "Not translated"
-msgstr ""
-
 msgid "Edit"
 msgstr ""
 
@@ -151,9 +145,6 @@ msgstr ""
 msgid "Could not load translations."
 msgstr ""
 
-msgid "%1$d of %2$d translations filled in."
-msgstr ""
-
 msgid "Reload"
 msgstr ""
 
@@ -178,9 +169,6 @@ msgstr ""
 msgid "Delete the original language setting and return to the default (no language match, output as-is)?"
 msgstr ""
 
-msgid "Delete the other language versions first."
-msgstr ""
-
 msgid "Language version"
 msgstr ""
 
@@ -196,9 +184,6 @@ msgstr ""
 msgid "Back to original"
 msgstr ""
 
-msgid "Editing"
-msgstr ""
-
 msgid "Delete"
 msgstr ""
 
@@ -211,25 +196,25 @@ msgstr ""
 msgid "No language versions yet."
 msgstr ""
 
-msgid "Could not save. Please try again."
-msgstr ""
-
 msgid "Invalid language."
-msgstr ""
-
-msgid "Invalid action."
 msgstr ""
 
 msgid "This language version no longer exists. Reload the page and edit the original instead."
 msgstr ""
 
-msgid "Click a language to edit that version."
+msgid "Language changes are applied when you click Update."
+msgstr ""
+
+msgid "Language changes are saved with the post."
 msgstr ""
 
 msgid "No language versions have been added to this post yet. <a href=\"%s\">Add one from Quick Edit in the posts list.</a>"
 msgstr ""
 
 msgid "Original"
+msgstr ""
+
+msgid "Editing"
 msgstr ""
 
 msgid "Switch the original language to %1$s? The current original (%2$s) will be saved as a translation, and the %1$s version will be moved into the post fields."

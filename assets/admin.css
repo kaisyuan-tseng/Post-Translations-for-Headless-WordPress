@@ -6,11 +6,6 @@
  * 全部使用逻辑属性，RTL 下自动镜像。
  */
 
-/* ---------------------------------------------------------------- 语言圆点 */
-.posttrans-dot { display: inline-block; width: 9px; height: 9px; margin-inline-end: 6px; border-radius: 50%; vertical-align: -1px; }
-.posttrans-dot.is-ok { background: #00a32a; }
-.posttrans-dot.is-none { box-shadow: inset 0 0 0 1.5px #c3c4c7; }
-
 /* ------------------------------------------------------ 快速编辑：语言版本 */
 .posttrans-quick {
 	clear: both;
@@ -20,42 +15,48 @@
 	padding-top: 10px;
 	border-top: 1px solid #f0f0f1;
 }
-.posttrans-quick__legend { padding: 0; margin: 0 0 6px; font-size: 13px; font-weight: 600; line-height: 1.4; }
-/* 语言栏：参照 ifi-lang-bar —— 原文与译文都是标签，管理操作收在铅笔里 */
-.posttrans-quick__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; background: #f6f7f7; border: 1px solid #dcdcde; border-radius: 3px; }
-.posttrans-quick__list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; }
-/* 原文未确立时：语言栏里只放一个原文语言选择 */
-.posttrans-quick select.posttrans-quick__base-setup { box-sizing: border-box; min-width: 190px; height: 26px; min-height: 26px; padding: 0 24px 0 8px; font-size: 12px; line-height: 24px; }
-.posttrans-quick__lang-item { display: inline-flex; align-items: stretch; }
-.posttrans-quick__lang-tab { box-sizing: border-box; display: inline-flex; align-items: center; height: 26px; padding: 0 10px; background: #fff; border: 1px solid #c3c4c7; border-radius: 3px; color: #2271b1; font-size: 12px; line-height: 24px; text-decoration: none; }
-a.posttrans-quick__lang-tab:hover { border-color: #2271b1; color: #2271b1; }
-.posttrans-quick__lang-tab.is-base { background: #2271b1; border-color: #2271b1; color: #fff; cursor: default; }
-.posttrans-quick__lang-item.is-editing .posttrans-quick__lang-tab { border-radius: 3px 0 0 3px; border-right: 0; }
-.posttrans-quick__lang-tab .posttrans-dot { width: 7px; height: 7px; margin-inline-end: 5px; }
-.posttrans-quick__lang-edit { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin: 0; padding: 0; background: #fff; border: 1px solid #c3c4c7; border-radius: 0 3px 3px 0; color: #2271b1; cursor: pointer; }
-.posttrans-quick__lang-edit:hover { background: #f0f6fc; border-color: #2271b1; }
-.posttrans-quick__lang-edit .dashicons { width: 16px; height: 16px; font-size: 16px; line-height: 16px; }
-.posttrans-quick__actions { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; padding-top: 8px; border-top: 1px solid #dcdcde; }
-.posttrans-quick__actions-lang { color: #1e1e1e; font-size: 12px; font-weight: 600; }
-.posttrans-quick__actions .button { font-size: 12px; }
-.posttrans-quick__actions .posttrans-quick__delete { color: #b32d2e; border-color: #b32d2e; }
-.posttrans-quick__actions .posttrans-quick__delete:hover,
-.posttrans-quick__actions .posttrans-quick__delete:active { background: #fcf0f1; border-color: #b32d2e; color: #b32d2e; }
-.posttrans-quick__actions .posttrans-quick__delete:focus { border-color: #b32d2e; color: #b32d2e; box-shadow: 0 0 0 var(--wp-admin-border-width-focus, 1.5px) #b32d2e; }
-.posttrans-quick__add { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; }
-/*
- * select 外面包着一层 <label>：核心的 `.inline-edit-row fieldset label`
- * 会给它 display:block + margin，模板里的换行空白就撑出一条基线行，
- * 三个控件于是高低不齐。这里用更高的特异性把它变成规整的 flex 项。
- */
-.inline-edit-row fieldset .posttrans-quick__add > label { display: flex; align-items: center; margin: 0; }
-.posttrans-quick__add select { min-width: 150px; }
-/* 添加控件 26px 高，与语言标签同高 */
-.posttrans-quick__add select,
-.posttrans-quick__add .button { box-sizing: border-box; height: 26px; min-height: 26px; padding-top: 0; padding-bottom: 0; font-size: 12px; line-height: 24px; }
-.posttrans-quick__error { margin: 6px 0 0; color: #b32d2e; }
-.posttrans-quick [hidden] { display: none; }
-.posttrans-quick.is-busy { opacity: .6; pointer-events: none; }
+/* 语言版本：宽屏下作为快速编辑的第四列，排在「标签」右边；窄屏退回整行 */
+@media screen and (min-width: 1360px) {
+	#wpbody-content .quick-edit-row-post:has(.posttrans-quick) .inline-edit-wrapper {
+		display: grid;
+		grid-template-columns: 1.8fr 0.6fr 1fr 1fr;
+		column-gap: 16px;
+		align-items: start;
+	}
+	#wpbody-content .quick-edit-row-post:has(.posttrans-quick) .inline-edit-wrapper > fieldset {
+		float: none;
+		width: auto;
+		padding: 0;
+	}
+	#wpbody-content .quick-edit-row-post:has(.posttrans-quick) .inline-edit-wrapper > .submit {
+		grid-column: 1 / -1;
+	}
+	#wpbody-content .quick-edit-row-post fieldset.posttrans-quick {
+		margin: 0;
+		padding: 0;
+		border-top: 0;
+	}
+}
+/* 操作区与列表：沿用快速编辑的控件规格，列表自带轻边框便于扫读 */
+.posttrans-quick__ops { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; }
+.posttrans-quick__ops .button { box-sizing: border-box; height: 26px; min-height: 26px; padding-top: 0; padding-bottom: 0; font-size: 12px; line-height: 24px; }
+.posttrans-quick__ops .button[aria-pressed="true"] { border-color: #2271b1; background: #f0f0f1; color: #1d2327; }
+.posttrans-quick__list { display: flex; flex-direction: column; gap: 2px; padding: 4px; background: #fff; border: 1px solid #dcdcde; border-radius: 2px; }
+.posttrans-quick__row { display: flex; align-items: center; gap: 2px; min-height: 26px; }
+.posttrans-quick__label { display: flex; flex: 1 1 auto; align-items: center; gap: 6px; min-width: 0; padding: 0 6px; }
+.posttrans-quick__name { min-width: 0; overflow: hidden; color: #1e1e1e; font-size: 12px; line-height: 26px; text-overflow: ellipsis; white-space: nowrap; }
+.posttrans-quick__base-tag { display: inline-flex; flex: 0 0 auto; align-self: center; align-items: center; justify-content: center; height: 18px; padding: 0 5px; border-radius: 2px; background: #f0f0f1; color: #50575e; font-size: 11px; line-height: 1; white-space: nowrap; }
+/* 行尾图标：铅笔进整篇编辑页；编辑模式下换成旗标 / 垃圾桶 */
+.posttrans-quick__icon { box-sizing: border-box; display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 26px; height: 26px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 2px; background: transparent; color: #2271b1; text-decoration: none; cursor: pointer; }
+.posttrans-quick__icon:hover { border-color: #2271b1; background: #f0f6fc; color: #2271b1; }
+.posttrans-quick__icon .dashicons { width: 16px; height: 16px; font-size: 16px; line-height: 16px; }
+.posttrans-quick__icon.is-destructive { color: #b32d2e; }
+.posttrans-quick__icon.is-destructive:hover { border-color: #b32d2e; background: #fcf0f1; color: #b32d2e; }
+.posttrans-quick__icon.is-disabled { color: #a7aaad; cursor: default; }
+.posttrans-quick__icon.is-disabled:hover { border-color: transparent; background: transparent; }
+/* 添加下拉与原文选择：占满一行，和列表项同高 */
+.posttrans-quick__add-row { padding: 2px 4px; }
+.posttrans-quick__add-row select { box-sizing: border-box; width: 100%; min-width: 0; height: 26px; min-height: 26px; margin: 0; padding: 0 24px 0 8px; font-size: 12px; line-height: 24px; }
 
 /* ------------------------------------------------------ 单语言整篇编辑页 */
 .posttrans-ed { max-width: 1040px; }
@@ -149,21 +150,6 @@ a.posttrans-quick__lang-tab:hover { border-color: #2271b1; color: #2271b1; }
 	white-space: nowrap;
 }
 
-/* 侧边栏：正在编辑的语言行 + 徽标（窄边栏里也要一眼看出是哪一行） */
-.posttrans-lang-row.is-editing {
-	padding-inline: 6px;
-	border-inline-start: 3px solid #2271b1;
-	border-radius: 2px;
-	background: #f0f6fc;
-}
-.posttrans-lang-badge {
-	margin-inline-start: 6px;
-	padding: 0 6px;
-	border-radius: 9px;
-	background: #2271b1;
-	color: #fff;
-	font-size: 10px;
-	font-weight: 600;
-	line-height: 16px;
-	white-space: nowrap;
-}
+/* 侧边栏：语言版本列表 */
+.posttrans-lang__tag { display: inline-flex; flex: 0 0 auto; align-self: center; align-items: center; justify-content: center; height: 18px; padding: 0 5px; border-radius: 2px; background: #f0f0f1; color: #50575e; font-size: 11px; line-height: 1; white-space: nowrap; }
+.posttrans-lang__tag.is-editing { background: #f0f6fc; color: #2271b1; }

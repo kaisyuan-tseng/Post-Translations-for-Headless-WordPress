@@ -186,7 +186,7 @@ pt_test(
 
 		preg_match_all( "/add_(?:action|filter)\(\s*[^,]+,\s*'(posttrans_[a-z0-9_]+)'/s", $php, $m );
 
-		pt_assert( ! empty( $m[1] ), '没有找到字符串回调（预期至少有一个 AJAX 处理器）' );
+		pt_assert( ! empty( $m[1] ), '没有找到字符串回调（预期至少有 load- 钩子这类字符串回调）' );
 
 		foreach ( array_unique( $m[1] ) as $function ) {
 			pt_assert( function_exists( $function ), '回调函数不存在：' . $function );

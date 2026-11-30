@@ -168,5 +168,44 @@ add_action(
 				},
 			)
 		);
+
+		/*
+		 * 语言版本的增删与原文切换不在点击时写库，而是攒成一份 JSON 随原生保存提交。
+		 * 保存成功后由 posttrans_apply_staged() 应用并删除；写权限等同于编辑这篇文章。
+		 */
+		register_post_meta(
+			'post',
+			'posttrans_staged',
+			array(
+				'type'              => 'string',
+				'single'            => true,
+				'show_in_rest'      => true,
+				'sanitize_callback' => 'posttrans_sanitize_staged_meta',
+				'auth_callback'     => static function ( $allowed, $meta_key, $object_id ) {
+					return current_user_can( 'edit_post', (int) $object_id );
+				},
+			)
+		);
 	}
 );
+
+/**
+ * 暂存 meta 的净化：只接受能解码成数组的 JSON，并限制体积。
+ *
+ * @param mixed $value 原始值.
+ * @return string 合法 JSON 原样返回，其余返回空串.
+ */
+function posttrans_sanitize_staged_meta( $value ) {
+	if ( ! is_string( $value ) ) {
+		return '';
+	}
+
+	$value = trim( $value );
+	if ( '' === $value || strlen( $value ) > 4096 ) {
+		return '';
+	}
+
+	$decoded = json_decode( $value, true );
+
+	return is_array( $decoded ) ? $value : '';
+}

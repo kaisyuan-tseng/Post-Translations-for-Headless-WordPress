@@ -13,12 +13,12 @@ add_action(
 	'admin_enqueue_scripts',
 	static function ( $hook ) {
 		/*
-		 * 区块编辑器的译文模式：顶部标识与侧边栏徽标都在这份 admin.css 里。
-		 * 只在真的进入译文模式时入队，普通编辑文章不加载。
+		 * 区块编辑器的语言面板：语言列表与译文模式条都在这份 admin.css 里。
+		 * 普通编辑与译文模式都要加载 —— 原文行也要显示「编辑中」标签。
 		 */
 		if ( 'post.php' === $hook ) {
-			$post_id = isset( $_GET['post'] ) ? (int) $_GET['post'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 只读，用来判定是否译文模式
-			if ( $post_id && '' !== posttrans_editing_lang( $post_id ) ) {
+			$screen = get_current_screen();
+			if ( $screen && 'post' === $screen->post_type ) {
 				wp_enqueue_style(
 					'posttrans-admin',
 					POSTTRANS_URL . 'assets/admin.css',

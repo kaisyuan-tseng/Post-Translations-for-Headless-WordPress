@@ -107,12 +107,6 @@
    "no languages have been declared yet, so no translation UI is shown. Declare them through the %s filter, for example:": [
     "还没有声明任何语言，因此后台不会出现译文入口。用 %s 过滤器声明即可，例如："
    ],
-   "(no title)": [
-    "（无标题）"
-   ],
-   "Not translated": [
-    "未翻译"
-   ],
    "Edit": [
     "编辑"
    ],
@@ -155,9 +149,6 @@
    "Could not load translations.": [
     "读取失败"
    ],
-   "%1$d of %2$d translations filled in.": [
-    "已完成 %1$d / %2$d 种译文。"
-   ],
    "Reload": [
     "重新读取"
    ],
@@ -182,9 +173,6 @@
    "Delete the original language setting and return to the default (no language match, output as-is)?": [
     "删除原文语言设置并恢复为默认（不匹配任何语言，直出）？"
    ],
-   "Delete the other language versions first.": [
-    "请先删除其它语言版本。"
-   ],
    "Language version": [
     "语言版本"
    ],
@@ -200,9 +188,6 @@
    "Back to original": [
     "返回原文"
    ],
-   "Editing": [
-    "编辑中"
-   ],
    "Delete": [
     "删除"
    ],
@@ -215,23 +200,26 @@
    "No language versions yet.": [
     "还没有添加任何语言版本。"
    ],
-   "Could not save. Please try again.": [
-    "保存失败，请重试。"
-   ],
    "Invalid language.": [
     "语言无效。"
    ],
-   "Invalid action.": [
-    "操作无效。"
+   "This language version no longer exists. Reload the page and edit the original instead.": [
+    "该语言版本已不存在，请刷新页面改为编辑原文。"
    ],
-   "Click a language to edit that version.": [
-    "点击语言即可编辑该版本。"
+   "Language changes are applied when you click Update.": [
+    "语言改动会在点击「更新」后生效。"
+   ],
+   "Language changes are saved with the post.": [
+    "语言改动会随文章一起保存。"
    ],
    "No language versions have been added to this post yet. <a href=\"%s\">Add one from Quick Edit in the posts list.</a>": [
     "这篇文章还没有添加语言版本。<a href=\"%s\">在文章列表的快速编辑里添加。</a>"
    ],
    "Original": [
     "原文"
+   ],
+   "Editing": [
+    "编辑中"
    ],
    "Switch the original language to %1$s? The current original (%2$s) will be saved as a translation, and the %1$s version will be moved into the post fields.": [
     "将原文语言切换为%1$s？当前原文（%2$s）会保存为译文，%1$s版本的内容会写入文章字段。"

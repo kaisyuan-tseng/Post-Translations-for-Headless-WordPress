@@ -2,19 +2,17 @@
  * Post Translations — 区块编辑器侧边栏面板 + 译文编辑模式标识
  *
  * 译文模式（?posttrans_lang=xx）下，编辑器里的一切都在编辑该语言的译文，
- * 原文一个字都不动。这个前提必须随时可见，所以模式标识分两层：
- *   - 画布上方：常驻模式条（语言标签 + 语言名 + 「只写这一语言」+ 回原文）
- *   - 侧边栏：当前语言行高亮 + 「编辑中」徽标
- * 两层都由 request 级数据驱动，不依赖面板是否展开。
+ * 原文一个字都不动。这个前提必须随时可见，所以用一条常驻模式条标出来：
+ * 语言标签 + 语言名 + 「只写这一语言」+ 回原文。
  *
  * 与列表快速编辑共用同一套语言版本逻辑：
- *   - 已添加语言：圆点 + 名称 + 状态；名称进整篇编辑页，铅笔图标在弹窗里就地编辑。
- *   - 添加：语言下拉（占位符 + 当前后台语言里的名称）+ 添加。
- *   - 移除：移除 → 圆点变单选 → 确认移除 / 取消。
+ *   - 侧栏列表一项一种语言；铅笔进整篇编辑页，编辑模式显示设为原文/删除。
+ *   - 添加从操作区的下拉开始，选中才成为一项。
+ *   - 添加 / 删除 / 切换原文：先暂存，随原生「保存」一起提交。
  *
  * 数据：
  *   - 译文 GET/POST /wp-json/post-translations/v1/posts/{id}/translations
- *   - 语言增删走 admin-ajax action=posttrans_quick_langs（与快速编辑同一个处理器）
+ *   - 暂存操作放在 posttrans_staged meta，服务端在保存成功后应用
  */
 (function () {
   "use strict";
@@ -26,6 +24,7 @@
   var Fragment = wp.element.Fragment;
   var useState = wp.element.useState;
   var useEffect = wp.element.useEffect;
+  var useRef = wp.element.useRef;
 
   var registerPlugin = wp.plugins.registerPlugin;
   var Panel = wp.editor && wp.editor.PluginDocumentSettingPanel;
@@ -206,6 +205,87 @@
     return (media && media.source_url) || "";
   }
 
+  /** 读取文章 meta 里暂存的语言操作（随原生保存提交） */
+  function readStaged() {
+    var meta = select("core/editor").getEditedPostAttribute("meta") || {};
+    try {
+      var parsed = JSON.parse(meta.posttrans_staged || "{}");
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  /** 语言代码 → 面板条目（名称来自站点声明的语言清单） */
+  function langItem(code, url) {
+    var label = code;
+    (CONF.langs || []).forEach(function (item) {
+      if (item.code === code) label = item.label;
+    });
+
+    return { code: code, label: label, url: url || "" };
+  }
+
+  /** 译文模式的编辑器地址 */
+  function blockEditorUrl(postId, code) {
+    if (!postId) return "";
+    return "post.php?post=" + encodeURIComponent(postId) + "&action=edit&posttrans_lang=" + encodeURIComponent(code);
+  }
+
+  /**
+   * 服务端状态 + 暂存操作 → 面板上看到的状态。
+   *
+   * 暂存操作还没落库，但界面要立刻反映出来：原文、已添加语言、可添加语言
+   * 都在这里合成，保存成功后服务端状态会再读一次。
+   */
+  function deriveQuick(source, staged, postId) {
+    source = source || {};
+    staged = staged || {};
+
+    var remove = staged.remove || [];
+    var add = staged.add || [];
+    var oldBase = source.base || null;
+    var base = oldBase;
+
+    if (staged.base) {
+      base = langItem(staged.base, "");
+    }
+
+    var baseSet = !staged.unset && (!!source.base_set || !!staged.base);
+
+    var added = [];
+    (source.added || []).forEach(function (item) {
+      if (remove.indexOf(item.code) === -1 && (!base || item.code !== base.code)) {
+        added.push(item);
+      }
+    });
+
+    /* 切换原文后，旧原文会变成译文 */
+    if (base && oldBase && base.code !== oldBase.code && remove.indexOf(oldBase.code) === -1) {
+      added.push(langItem(oldBase.code, blockEditorUrl(postId, oldBase.code)));
+    }
+
+    add.forEach(function (code) {
+      if (remove.indexOf(code) !== -1 || (base && code === base.code)) return;
+
+      var exists = added.some(function (item) { return item.code === code; });
+      if (exists) return;
+
+      added.push(langItem(code, blockEditorUrl(postId, code)));
+    });
+
+    var taken = {};
+    if (base) taken[base.code] = true;
+    added.forEach(function (item) { taken[item.code] = true; });
+
+    var available = [];
+    (CONF.langs || []).forEach(function (item) {
+      if (!taken[item.code]) available.push(item);
+    });
+
+    return { base: base, added: added, available: available, base_set: baseSet };
+  }
+
   /** 译文封面：原生 MediaUpload + 预览 + 移除 */
   function FeaturedPicker(props) {
     var s1 = useState(props.initialId || 0);
@@ -378,14 +458,21 @@
     var error = s4[0], setError = s4[1];
     var s5 = useState(QUICK);
     var quick = s5[0], setQuick = s5[1];
+    var s10 = useState(false);
+    var adding = s10[0], setAdding = s10[1];
     var s6 = useState(false);
-    var editMode = s6[0], setEditMode = s6[1];
-    var s7 = useState("");
-    var activeLang = s7[0], setActiveLang = s7[1];
-    var s8 = useState("");
-    var selectedAdd = s8[0], setSelectedAdd = s8[1];
-    var s9 = useState(false);
-    var busy = s9[0], setBusy = s9[1];
+    var manageMode = s6[0], setManageMode = s6[1];
+    var s9 = useState(readStaged);
+    var staged = s9[0], setStaged = s9[1];
+
+    var quickRef = useRef(quick);
+    var stagedRef = useRef(staged);
+    var pendingRef = useRef(null);
+    var addRowRef = useRef(null);
+    var addBtnRef = useRef(null);
+
+    quickRef.current = quick;
+    stagedRef.current = staged;
 
     function load() {
       var postId = select("core/editor").getCurrentPostId();
@@ -407,6 +494,36 @@
 
     useEffect(load, []);
 
+    /**
+     * 把语言操作暂存到文章 meta，随原生「保存」一起提交。
+     *
+     * 不写库、也不单独发请求：编辑器因此会进入「有未保存修改」状态，
+     * 取消或直接离开页面等同于放弃这些操作。
+     */
+    function stage(next) {
+      var clean = {};
+
+      Object.keys(next).forEach(function (key) {
+        var value = next[key];
+        if (Array.isArray(value) ? value.length : (value !== "" && value !== false && value != null)) {
+          clean[key] = value;
+        }
+      });
+
+      stagedRef.current = clean;
+      setStaged(clean);
+
+      var meta = Object.assign({}, select("core/editor").getEditedPostAttribute("meta") || {});
+
+      if (Object.keys(clean).length) {
+        meta.posttrans_staged = JSON.stringify(clean);
+      } else {
+        delete meta.posttrans_staged;
+      }
+
+      dispatch("core/editor").editPost({ meta: meta });
+    }
+
     /*
      * 画布保存成功后译文 meta 已经变了，而面板只在挂载时读过一次 ——
      * 不补这一次读取，语言圆点和「已完成 N / M」会停在保存前的状态。
@@ -421,56 +538,91 @@
 
         var saving = editor.isSavingPost() && !editor.isAutosavingPost();
 
+        if (!wasSaving && saving) {
+          /* 记下这次保存提交了哪些暂存操作，保存完成后据此决定去留 */
+          pendingRef.current = stagedRef.current || {};
+        }
+
         if (wasSaving && !saving) {
+          var pending = pendingRef.current || {};
+          pendingRef.current = null;
+
+          var saved = typeof editor.didPostSaveRequestSucceed === "function"
+            ? editor.didPostSaveRequestSucceed()
+            : true;
+
+          if (!saved) {
+            /* 保存失败：暂存不动，用户修正后重试 */
+            wasSaving = false;
+            return;
+          }
+
+          /* 原文切换会重写文章原生字段；整页重载保证画布与数据库一致 */
+          if (pending.base) {
+            window.location.reload();
+            return;
+          }
+
+          /* 删掉的是正在编辑的译文：按入口原路返回 */
+          if (EDIT_LANG && (pending.remove || []).indexOf(EDIT_LANG) !== -1) {
+            leaveDeletedTranslation();
+            return;
+          }
+
+          var postId = select("core/editor").getCurrentPostId();
+          if (postId) {
+            setQuick(deriveQuick(quickRef.current, pending, postId));
+          }
+          setStaged({});
           load();
         }
+
         wasSaving = saving;
       });
     }, []);
 
-    /** 语言增删：与列表快速编辑共用 admin-ajax 处理器 */
-    function quickRequest(op, lang) {
-      var postId = select("core/editor").getCurrentPostId();
-      if (!postId || !CONF.ajaxUrl) {
-        return Promise.reject(new Error(__("Could not save. Please try again.", "post-translations")));
+    /*
+     * 添加下拉是一次性的：没选语言就点别处、按 Esc、点「完成」「添加」，
+     * 都直接收回，不在列表里留一条空白项。
+     */
+    useEffect(function () {
+      if (!adding) return;
+
+      function dismissOnOutside(e) {
+        if (addRowRef.current && addRowRef.current.contains(e.target)) return;
+        if (addBtnRef.current && addBtnRef.current.contains(e.target)) return;
+        setAdding(false);
       }
 
-      var body = new URLSearchParams();
-      body.append("action", "posttrans_quick_langs");
-      body.append("nonce", CONF.langsNonce || "");
-      body.append("post_id", postId);
-      body.append("op", op);
-      body.append("lang", lang);
+      function dismissOnEscape(e) {
+        if (e.key === "Escape") setAdding(false);
+      }
 
-      return fetch(CONF.ajaxUrl, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
-        body: body.toString()
-      })
-        .then(function (response) {
-          return response.json();
-        })
-        .then(function (result) {
-          if (!result || !result.success) {
-            var message = result && result.data && result.data.message;
-            throw new Error(message || __("Could not save. Please try again.", "post-translations"));
-          }
-          return result.data;
-        });
+      document.addEventListener("pointerdown", dismissOnOutside);
+      document.addEventListener("keydown", dismissOnEscape);
+      return function () {
+        document.removeEventListener("pointerdown", dismissOnOutside);
+        document.removeEventListener("keydown", dismissOnEscape);
+      };
+    }, [adding]);
+
+    /* 「编辑 / 完成」只切换操作模式，顺手收回没选语言的下拉 */
+    function toggleManage() {
+      setAdding(false);
+      setManageMode(!manageMode);
     }
 
-    function addLanguage() {
-      if (!selectedAdd || busy) return;
-      setBusy(true);
-      setError(null);
-      quickRequest("add", selectedAdd)
-        .then(function (next) {
-          setQuick(next);
-          setSelectedAdd("");
-        })
-        .catch(function (e) { setError((e && e.message) || __("Could not save. Please try again.", "post-translations")); })
-        .then(function () { setBusy(false); });
+    /** 添加语言：下拉里选中即生效（暂存），空着不算数 */
+    function addLanguage(code) {
+      if (!code) return;
+
+      var next = Object.assign({}, stagedRef.current);
+      next.add = (next.add || []).filter(function (entry) { return entry !== code; });
+      next.add.push(code);
+      next.remove = (next.remove || []).filter(function (entry) { return entry !== code; });
+
+      stage(next);
+      setAdding(false);
     }
 
     /**
@@ -493,124 +645,104 @@
       window.location.href = fallback;
     }
 
-    /** 删除一个语言的译文（与快速编辑共用同一个 AJAX 处理器） */
+    /** 删除一个语言的译文：暂存删除，随原生保存生效 */
     function deleteLanguage(code) {
-      if (!code || busy) return;
+      if (!code) return;
 
+      var postId = select("core/editor").getCurrentPostId();
+      var viewData = deriveQuick(quickRef.current, stagedRef.current, postId);
       var item = null;
-      (quick.added || []).forEach(function (entry) {
+      (viewData.added || []).forEach(function (entry) {
         if (entry.code === code) item = entry;
       });
       if (!item) return;
 
-      var message = sprintf(
-        __("Delete the %s translation? Its content will be deleted.", "post-translations"),
-        item.label
-      );
-      if (!window.confirm(message)) return;
+      /* 还没保存的新增没有内容可删，直接撤掉，不必确认 */
+      var isNew = (stagedRef.current.add || []).indexOf(code) !== -1;
 
-      setBusy(true);
-      setError(null);
-      quickRequest("remove", code)
-        .then(function (next) {
-          /*
-           * 删掉的是正在编辑的译文：按入口原路返回，别停在已失效的译文视图里。
-           */
-          if (code === EDIT_LANG) {
-            leaveDeletedTranslation();
-            return;
-          }
+      if (!isNew) {
+        var message = sprintf(
+          __("Delete the %s translation? Its content will be deleted.", "post-translations"),
+          item.label
+        );
+        if (!window.confirm(message)) return;
+      }
 
-          var nextData = Object.assign({}, data);
-          delete nextData[code];
-          setData(nextData);
-          setQuick(next);
-          setActiveLang("");
-        })
-        .catch(function (e) { setError((e && e.message) || __("Could not save. Please try again.", "post-translations")); })
-        .then(function () { setBusy(false); });
+      if (code === EDIT_LANG) {
+        /* 正在编辑的译文：保存成功后按入口原路返回 */
+        setError(null);
+      }
+
+      var next = Object.assign({}, stagedRef.current);
+
+      if ((next.add || []).indexOf(code) !== -1) {
+        /* 还没保存过的新增：撤掉即可，不必排队删除 */
+        next.add = next.add.filter(function (entry) { return entry !== code; });
+      } else {
+        next.remove = (next.remove || []).filter(function (entry) { return entry !== code; });
+        next.remove.push(code);
+      }
+
+      stage(next);
     }
 
-    /** 原文还没确立时，先记录这一篇的原文语言（不动文章内容） */
+    /** 原文还没确立时，先声明这一篇的原文语言（不动文章内容） */
     function setInitialBase(code) {
-      if (!code || busy) return;
+      if (!code) return;
 
-      var wasTranslation = (quick.added || []).some(function (item) { return item.code === code; });
+      var next = Object.assign({}, stagedRef.current);
+      next.base = code;
+      delete next.unset;
 
-      setBusy(true);
-      setError(null);
-      quickRequest("set_base", code)
-        .then(function (next) {
-          if (wasTranslation) {
-            /* 选中的是已有译文：服务端做了原文切换，整页重载保证内容一致 */
-            window.location.reload();
-            return;
-          }
-          setQuick(next);
-          setBusy(false);
-        })
-        .catch(function (e) {
-          setError((e && e.message) || __("Could not save. Please try again.", "post-translations"));
-          setBusy(false);
-        });
+      stage(next);
     }
 
     /** 只有原文一个标签时：删掉原文设置，恢复站点默认语言 */
     function resetBase() {
-      if (!quick.base || busy) return;
+      var postId = select("core/editor").getCurrentPostId();
+      var viewData = deriveQuick(quickRef.current, stagedRef.current, postId);
+      if (!viewData.base) return;
       if (!window.confirm(__("Delete the original language setting and return to the default (no language match, output as-is)?", "post-translations"))) return;
 
-      setBusy(true);
-      setError(null);
-      quickRequest("unset_base", quick.base.code)
-        .then(function (next) {
-          setQuick(next);
-          setActiveLang("");
-          setEditMode(false);
-          setBusy(false);
-        })
-        .catch(function (e) {
-          setError((e && e.message) || __("Could not save. Please try again.", "post-translations"));
-          setBusy(false);
-        });
+      var next = Object.assign({}, stagedRef.current);
+      next.unset = true;
+      delete next.base;
+
+      stage(next);
     }
 
-    /** 切换原文：与快速编辑共用同一套内容交换逻辑 */
-    function switchBase(nextCode, onClose) {
-      if (!nextCode || busy || !quick.base || nextCode === quick.base.code) return;
+    /** 切换原文：保存后服务端互换内容，整页重载 */
+    function switchBase(nextCode) {
+      var postId = select("core/editor").getCurrentPostId();
+      var viewData = deriveQuick(quickRef.current, stagedRef.current, postId);
+      if (!nextCode || !viewData.base || nextCode === viewData.base.code) return;
 
       var newItem = null;
-      (quick.added || []).forEach(function (item) {
+      (viewData.added || []).forEach(function (item) {
         if (item.code === nextCode) newItem = item;
       });
       if (!newItem) return;
 
       var message = __("Switch the original language to %1$s? The current original (%2$s) will be saved as a translation, and the %1$s version will be moved into the post fields.", "post-translations")
         .split("%1$s").join(newItem.label)
-        .split("%2$s").join(quick.base.label);
+        .split("%2$s").join(viewData.base.label);
 
       if (!window.confirm(message)) return;
 
-      setBusy(true);
-      setError(null);
-      quickRequest("set_base", nextCode)
-        .then(function () {
-          if (typeof onClose === "function") onClose();
-          /* 原文切换会重写文章原生字段；整页重载保证区块编辑器与数据库一致 */
-          window.location.reload();
-        })
-        .catch(function (e) {
-          setError((e && e.message) || __("Could not save. Please try again.", "post-translations"));
-          if (typeof onClose === "function") onClose();
-        })
-        .then(function () { setBusy(false); });
+      var next = Object.assign({}, stagedRef.current);
+      next.base = nextCode;
+      delete next.unset;
+
+      stage(next);
     }
 
-    var rows = quick.added || [];
-    var done = rows.filter(function (item) {
-      var tr = data[item.code];
-      return !!(tr && (tr.title || tr.body));
-    }).length;
+    var postId = select("core/editor").getCurrentPostId();
+    var view = deriveQuick(quick, staged, postId);
+
+    /* 正在编辑哪一种语言：译文模式是地址里的语言，普通编辑就是原文 */
+    var editingCode = EDIT_LANG || (view.base ? view.base.code : "");
+
+    var rows = view.added || [];
 
     var editItem = null;
     for (var i = 0; i < rows.length; i++) {
@@ -618,18 +750,9 @@
     }
 
     var selectOptions = [{ value: "", label: __("Language...", "post-translations"), disabled: true }];
-    (quick.available || []).forEach(function (item) {
+    (view.available || []).forEach(function (item) {
       selectOptions.push({ value: item.code, label: item.label });
     });
-
-    var activeItem = null;
-    if (editMode) {
-      for (var k = 0; k < rows.length; k++) {
-        if (rows[k].code === activeLang) activeItem = rows[k];
-      }
-    }
-
-    var activeBase = editMode && rows.length === 0 && activeLang === "@base" ? quick.base : null;
 
     var originalOptions = [{ value: "", label: __("Language...", "post-translations"), disabled: true }];
     (CONF.langs || []).forEach(function (item) {
@@ -637,7 +760,7 @@
     });
 
     /* 原文标签回到普通编辑（不带 posttrans_lang），译文模式也有退路 */
-    var currentPostId = select("core/editor").getCurrentPostId();
+    var currentPostId = postId;
     var plainEditUrl = currentPostId ? "post.php?post=" + currentPostId + "&action=edit" : undefined;
 
     return el(Fragment, null,
@@ -649,178 +772,152 @@
         loading
           ? el("div", { style: { padding: "10px 0" } }, el(Spinner, null))
           : el(Fragment, null,
-              !quick.base
+              !view.base
                 ? el("p", { style: { margin: "0 0 8px", color: "#787c82", fontSize: "12px" } },
                     __("Save the post as a draft first, then come back to edit the translation.", "post-translations"))
-                : !quick.base_set
+                : !view.base_set
                   ? el(Fragment, null,
                       el(SelectControl, {
                         label: __("Original language", "post-translations"),
                         value: "",
                         options: originalOptions,
                         onChange: setInitialBase,
-                        disabled: busy,
                         __nextHasNoMarginBottom: true
                       }),
                       el("p", { style: { margin: "8px 0 0", color: "#757575", fontSize: "12px", lineHeight: "1.5" } },
                         __("Set the original language first, then add other languages.", "post-translations")))
                   : el(Fragment, null,
-                      el(Flex, { direction: "column", gap: 1, align: "flex-start", justify: "flex-start", style: { marginBottom: "8px" } },
-                        editMode && rows.length === 0
-                          ? el(Flex, { direction: "column", align: "flex-start", justify: "flex-start", gap: 1, style: { flexShrink: 0 } },
-                              el(Flex, { gap: 0, align: "center", justify: "flex-start", expanded: false, style: { flexShrink: 0 } },
-                                el(Button, {
-                                  variant: "primary",
-                                  size: "compact",
-                                  href: plainEditUrl,
-                                  title: __("Original", "post-translations"),
-                                  style: { flexShrink: 0 }
-                                }, quick.base.label),
-                                el(Button, {
-                                  icon: "edit",
-                                  label: __("Edit", "post-translations") + " " + quick.base.label,
-                                  size: "small",
-                                  variant: "tertiary",
-                                  style: activeBase ? { visibility: "hidden" } : undefined,
-                                  onClick: function () {
-                                    setActiveLang(activeLang === "@base" ? "" : "@base");
-                                  }
-                                })),
-                              activeBase
-                                ? el(Fragment, null,
-                                    el("div", {
-                                      style: { width: "100%", borderTop: "1px solid #ddd", margin: "2px 0" },
-                                      "aria-hidden": "true"
-                                    }),
-                                    el(Flex, { gap: 1, align: "center", justify: "flex-start", expanded: false, style: { flexShrink: 0 } },
-                                      el(Button, {
-                                        variant: "secondary",
-                                        size: "small",
-                                        isDestructive: true,
-                                        onClick: resetBase
-                                      }, __("Delete", "post-translations")),
-                                      el(Button, {
-                                        variant: "link",
-                                        size: "small",
-                                        onClick: function () { setActiveLang(""); }
-                                      }, __("Cancel", "post-translations"))))
-                                : null)
-                          : el(Button, {
-                              variant: "primary",
-                              size: "compact",
-                              href: plainEditUrl,
-                              title: __("Original", "post-translations")
-                            }, quick.base.label),
-                        rows.map(function (item) {
-                          var tr = data[item.code];
-                          var filled = !!(tr && (tr.title || tr.body));
-                          var isActive = activeItem && activeItem.code === item.code;
-                          var isEditing = item.code === EDIT_LANG;
-                          return el(Flex, {
+                      /* 操作区：添加（展开下拉）+ 编辑（显隐行内操作） */
+                      el(Flex, { gap: 1, align: "center", justify: "flex-start", style: { marginBottom: "8px" } },
+                        el("span", { ref: addBtnRef, style: { display: "inline-flex" } },
+                          el(Button, {
+                            variant: "secondary",
+                            size: "small",
+                            disabled: !(view.available || []).length,
+                            "aria-expanded": adding,
+                            onClick: function () { setAdding(!adding); }
+                          }, __("Add", "post-translations"))),
+                        el(Button, {
+                          variant: "secondary",
+                          size: "small",
+                          isPressed: manageMode,
+                          "aria-pressed": manageMode,
+                          onClick: toggleManage
+                        }, manageMode ? __("Done", "post-translations") : __("Edit", "post-translations"))
+                      ),
+                      /* 语言列表：默认只有铅笔，编辑模式换成设为原文/删除 */
+                      el("div", {
+                        style: {
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "2px",
+                          padding: "4px",
+                          border: "1px solid #dcdcde",
+                          borderRadius: "2px",
+                          background: "#fff"
+                        }
+                      },
+                        (view.base ? [ { code: view.base.code, label: view.base.label, base: true } ] : []).concat(rows).map(function (item) {
+                          var pending = !item.base && (staged.add || []).indexOf(item.code) !== -1;
+                          var editUrl = item.base ? plainEditUrl : item.url;
+                          var canDelete = item.base ? rows.length === 0 : true;
+
+                          return el("div", {
                             key: item.code,
-                            className: "posttrans-lang-row" + (isEditing ? " is-editing" : ""),
-                            direction: "column",
-                            align: "flex-start",
-                            justify: "flex-start",
-                            gap: 1,
-                            style: { flexShrink: 0 }
+                            style: { display: "flex", alignItems: "center", gap: "2px", minHeight: "26px" }
                           },
-                            el(Flex, { gap: 0, align: "center", justify: "flex-start", expanded: false, style: { flexShrink: 0 } },
-                              el(Button, {
-                                variant: "tertiary",
-                                size: "compact",
-                                href: item.url,
-                                style: { flexShrink: 0 },
-                                title: filled
-                                  ? __("Has content", "post-translations")
-                                  : __("Not translated", "post-translations")
-                              },
-                                el("span", {
-                                  style: {
-                                    display: "inline-block",
-                                    width: "7px",
-                                    height: "7px",
-                                    marginInlineEnd: "6px",
-                                    borderRadius: "50%",
-                                    background: filled ? "#00a32a" : "transparent",
-                                    boxShadow: filled ? "none" : "inset 0 0 0 1.5px #757575"
-                                  },
-                                  "aria-hidden": "true"
-                                }),
-                                item.label,
-                                isEditing
-                                  ? el("span", { className: "posttrans-lang-badge" }, __("Editing", "post-translations"))
-                                  : null),
-                              editMode
-                                ? el(Button, {
+                            el("span", {
+                              style: {
+                                flex: "1 1 auto",
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "6px",
+                                minWidth: 0,
+                                padding: "0 6px"
+                              }
+                            },
+                              el("span", {
+                                style: {
+                                  minWidth: 0,
+                                  overflow: "hidden",
+                                  fontSize: "12px",
+                                  lineHeight: "26px",
+                                  color: "#1e1e1e",
+                                  textOverflow: "ellipsis",
+                                  whiteSpace: "nowrap"
+                                }
+                              }, item.label),
+                              item.base
+                                ? el("span", { className: "posttrans-lang__tag" }, __("Original", "post-translations"))
+                                : null),
+                            !manageMode
+                              ? item.code === editingCode
+                                ? el("span", { className: "posttrans-lang__tag is-editing" }, __("Editing", "post-translations"))
+                                : el(Button, {
                                     icon: "edit",
-                                    label: __("Edit", "post-translations") + " " + item.label,
+                                    label: __("Edit", "post-translations"),
+                                    showTooltip: true,
                                     size: "small",
                                     variant: "tertiary",
-                                    style: isActive ? { visibility: "hidden" } : undefined,
+                                    disabled: pending,
                                     onClick: function () {
-                                      setActiveLang(activeLang === item.code ? "" : item.code);
+                                      if (editUrl) window.location.href = editUrl;
                                     }
                                   })
-                                : null),
-                            isActive
-                              ? el(Fragment, null,
-                                  el("div", {
-                                    style: { width: "100%", borderTop: "1px solid #ddd", margin: "2px 0" },
-                                    "aria-hidden": "true"
-                                  }),
-                                  el(Flex, { gap: 1, align: "center", justify: "flex-start", expanded: false, wrap: true, style: { flexShrink: 0 } },
-                                    el(Button, {
-                                      variant: "secondary",
-                                      size: "small",
-                                      onClick: function () { switchBase(item.code); }
-                                    }, __("Set as original", "post-translations")),
-                                    el(Button, {
-                                      variant: "secondary",
-                                      size: "small",
-                                      isDestructive: true,
-                                      onClick: function () { deleteLanguage(item.code); }
-                                    }, __("Delete", "post-translations")),
-                                    el(Button, {
-                                      variant: "link",
-                                      size: "small",
-                                      onClick: function () { setActiveLang(""); }
-                                    }, __("Cancel", "post-translations"))))
-                              : null);
-                        })),
-                      el(SelectControl, {
-                        label: __("Language", "post-translations"),
-                        hideLabelFromVision: true,
-                        value: selectedAdd,
-                        options: selectOptions,
-                        onChange: setSelectedAdd,
-                        disabled: busy,
-                        __nextHasNoMarginBottom: true
-                      }),
-                      el(Flex, { gap: 2, justify: "flex-start", style: { marginTop: "8px" } },
-                        el(Button, {
-                          variant: "secondary",
-                          disabled: busy || !selectedAdd,
-                          onClick: addLanguage
-                        }, __("Add", "post-translations")),
-                        el(Button, {
-                          variant: "secondary",
-                          onClick: function () {
-                            setEditMode(!editMode);
-                            setActiveLang("");
-                          }
-                        }, editMode ? __("Done", "post-translations") : __("Edit", "post-translations"))),
+                              : null,
+                            manageMode && !item.base
+                              ? el(Button, {
+                                  icon: "flag",
+                                  label: __("Set as original", "post-translations"),
+                                  showTooltip: true,
+                                  size: "small",
+                                  variant: "tertiary",
+                                  onClick: function () { switchBase(item.code); }
+                                })
+                              : null,
+                            manageMode && canDelete
+                              ? el(Button, {
+                                  icon: "trash",
+                                  label: __("Delete", "post-translations"),
+                                  showTooltip: true,
+                                  size: "small",
+                                  variant: "tertiary",
+                                  isDestructive: true,
+                                  onClick: function () {
+                                    if (item.base) resetBase();
+                                    else deleteLanguage(item.code);
+                                  }
+                                })
+                              : null
+                          );
+                        }),
+                        adding
+                          ? el("div", {
+                              ref: addRowRef,
+                              style: { padding: "2px 4px 2px" }
+                            },
+                              el(SelectControl, {
+                                label: __("Language", "post-translations"),
+                                hideLabelFromVision: true,
+                                value: "",
+                                options: selectOptions,
+                                onChange: addLanguage,
+                                autoFocus: true,
+                                __nextHasNoMarginBottom: true
+                              }))
+                          : null
+                      ),
                       rows.length === 0
                         ? el("p", { style: { margin: "8px 0 0", color: "#787c82", fontSize: "12px" } },
                             __("No language versions yet.", "post-translations"))
                         : null,
-                      rows.length
+                      rows.length && CONF.panelHint
                         ? el("p", { style: { margin: "10px 0 0", color: "#787c82", fontSize: "11.5px", lineHeight: "1.6" } },
-                            sprintf(
-                              __("%1$d of %2$d translations filled in.", "post-translations"),
-                              done,
-                              rows.length
-                            ) + (CONF.panelHint ? " " + CONF.panelHint : ""))
+                            CONF.panelHint)
+                        : null,
+                      Object.keys(staged).length
+                        ? el("p", { style: { margin: "6px 0 0", color: "#996800", fontSize: "11.5px", lineHeight: 1.6 } },
+                            __("Language changes are saved with the post.", "post-translations"))
                         : null),
               error ? el("p", { style: { color: "#d63638", fontSize: "12px" } }, error) : null,
               /* 保存后会自动重读；这个入口只在读取失败时当重试用 */
